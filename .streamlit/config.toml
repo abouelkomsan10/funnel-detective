@@ -1,0 +1,29 @@
+[browser]
+# Do not send usage statistics to Streamlit.
+gatherUsageStats = false
+
+[server]
+maxUploadSize = 200
+
+[client]
+toolbarMode = "viewer"
+
+[theme]
+primaryColor = "#6366F1"
+baseRadius = "0.6rem"
+showWidgetBorder = true
+chartCategoricalColors = ["#6366F1", "#8B5CF6", "#0EA5E9", "#10B981", "#F59E0B", "#EF4444", "#64748B", "#EC4899"]
+
+[theme.light]
+primaryColor = "#4F46E5"
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#F3F5FA"
+textColor = "#0F172A"
+borderColor = "#E2E8F0"
+
+[theme.dark]
+primaryColor = "#818CF8"
+backgroundColor = "#0B1220"
+secondaryBackgroundColor = "#131C31"
+textColor = "#E2E8F0"
+borderColor = "#22304D"
