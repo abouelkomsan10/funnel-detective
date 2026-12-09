@@ -10,7 +10,7 @@ from components.state import (WINDOW_UNITS, current_funnel, filtered_events, get
                               session_analysis_available, set_funnel_stages, tr)
 from components.ui import bottleneck_box, kpi_card, page_header, require_dataset, synthetic_notice
 from core.bottlenecks import transition_trend
-from core.formatting import fmt_duration, fmt_int, fmt_pct, fmt_pp, fmt_pvalue
+from core.formatting import fmt_duration, fmt_int, fmt_pct, fmt_pp, fmt_p, fmt_pvalue
 from core.funnel_engine import ENTITY_SESSION, ENTITY_USER, FUNNEL_TEMPLATES, conversion_trend, naive_event_counts
 from core.reporting import to_safe_csv
 
@@ -51,8 +51,11 @@ def _add_stage() -> None:
         ss["funnel_stages"].append({"id": ss["stage_seq"], "event": event})
 
 
+TEMPLATE_KEY = f"_template_choice_{dataset.key}"
+
+
 def _apply_template() -> None:
-    template = ss.get("_template_choice")
+    template = ss.get(TEMPLATE_KEY)
     if template == "custom":
         set_funnel_stages([])
     elif template in FUNNEL_TEMPLATES:
@@ -64,11 +67,13 @@ with st.container(border=True):
     st.markdown(f"#### {tr('funnel.builder')}")
     t1, t2 = st.columns([3, 1], vertical_alignment="bottom")
     templates = list(FUNNEL_TEMPLATES) + ["custom"]
-    t1.selectbox(tr("funnel.template"), templates, key="_template_choice",
+    current_stages = [s["event"] for s in ss["funnel_stages"]]
+    matching = next((k for k, v in FUNNEL_TEMPLATES.items() if v == current_stages), "custom")
+    t1.selectbox(tr("funnel.template"), templates, index=templates.index(matching), key=TEMPLATE_KEY,
                  format_func=lambda k: tr(f"template.{k}") + (
                      "" if k == "custom" else f"  —  {' → '.join(FUNNEL_TEMPLATES[k])}"))
     t2.button(tr("funnel.apply_template"), on_click=_apply_template, width="stretch", icon=":material/auto_fix_high:")
-    choice = ss.get("_template_choice")
+    choice = ss.get(TEMPLATE_KEY)
     if choice in FUNNEL_TEMPLATES:
         missing = [e for e in FUNNEL_TEMPLATES[choice] if e not in set(available)]
         if missing:
@@ -86,11 +91,12 @@ with st.container(border=True):
         cols[1].selectbox(tr("funnel.stage_n", n=i + 1), options, key=f"stage_sel_{stage['id']}",
                           label_visibility="collapsed", on_change=_stage_changed, args=(stage["id"],),
                           format_func=lambda e: f"{e}  ({fmt_int(event_counts.get(e, 0))})")
-        cols[2].button("", icon=":material/arrow_upward:", key=f"up_{stage['id']}", on_click=_move, args=(i, -1),
+        # Text glyphs (not icon-only buttons) so screen readers announce a name.
+        cols[2].button("↑", key=f"up_{stage['id']}", on_click=_move, args=(i, -1),
                        disabled=i == 0, help=tr("funnel.move_up"), width="stretch")
-        cols[3].button("", icon=":material/arrow_downward:", key=f"down_{stage['id']}", on_click=_move,
+        cols[3].button("↓", key=f"down_{stage['id']}", on_click=_move,
                        args=(i, 1), disabled=i == len(stages) - 1, help=tr("funnel.move_down"), width="stretch")
-        cols[4].button("", icon=":material/delete:", key=f"rm_{stage['id']}", on_click=_remove, args=(i,),
+        cols[4].button("✕", key=f"rm_{stage['id']}", on_click=_remove, args=(i,),
                        help=tr("funnel.remove"), width="stretch")
         if stage["event"] not in event_counts.index:
             st.caption("⚠️ " + tr("funnel.event_not_found", event=stage["event"]))
@@ -185,7 +191,7 @@ with right:
             bottleneck_box(tr("bn.trend") + f" ({change.scope or tr('insight.affected.whole_funnel')})",
                            tr("bn.trend_detail", first=fmt_pct(change.first_rate), p1=change.first_period,
                               second=fmt_pct(change.second_rate), p2=change.second_period, diff=fmt_pp(change.change),
-                              p=fmt_pvalue(change.p_value),
+                              p=fmt_p(change.p_value),
                               verdict=tr("bn.trend_sig") if sig else tr("bn.trend_nosig")),
                            "warn" if sig and change.change < 0 else "info")
         st.caption(tr("bn.concepts_note"))

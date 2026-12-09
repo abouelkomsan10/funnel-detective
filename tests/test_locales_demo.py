@@ -19,7 +19,7 @@ KEY_PATTERN = re.compile(r"""\b(?:tr|t|_tl)\(\s*["']([a-z_]+(?:\.[A-Za-z0-9_]+)+
 
 
 def code_files() -> list[Path]:
-    return [ROOT / "app.py", *(ROOT / "pages").glob("*.py"), *(ROOT / "components").glob("*.py"),
+    return [ROOT / "app.py", *(ROOT / "app_pages").glob("*.py"), *(ROOT / "components").glob("*.py"),
             *(ROOT / "core").glob("*.py")]
 
 

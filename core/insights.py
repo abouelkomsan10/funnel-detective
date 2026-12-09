@@ -27,7 +27,7 @@ import pandas as pd
 
 from core.ab_testing import ABInputError, evaluate_ab_test, experiment_from_funnel, sample_ratio_mismatch
 from core.bottlenecks import BottleneckReport, detect_bottlenecks
-from core.formatting import fmt_duration, fmt_int, fmt_pct, fmt_pp, fmt_pvalue
+from core.formatting import fmt_duration, fmt_int, fmt_pct, fmt_pp, fmt_p, fmt_pvalue
 from core.funnel_engine import FunnelResult
 from core.i18n import load_locale, t
 from core.retention import week1_retention_trend, weekly_cohort_matrix
@@ -238,7 +238,7 @@ def _rule_segments(result: FunnelResult, events: pd.DataFrame, lang: str, entity
             category, title_key, topic = t("cat.segment", lang), "insight.segment.title", "segment"
         evidence = t("insight.segment.evidence", lang, segment=segment, dim=dim_label,
                      rate=fmt_pct(row["conversion_rate"]), rest=fmt_pct(row["rest_conversion_rate"]),
-                     n=fmt_int(row["entities"]), entity=entity, p=fmt_pvalue(row["p_adjusted"]))
+                     n=fmt_int(row["entities"]), entity=entity, p=fmt_p(row["p_adjusted"]))
         metrics = {
             t("metric.segment_size", lang): fmt_int(row["entities"]),
             t("metric.conversion_rate", lang): fmt_pct(row["conversion_rate"]),
@@ -281,7 +281,7 @@ def _rule_trend(report: BottleneckReport, lang: str, alpha: float) -> list[Insig
             affected=scope,
             evidence=t("insight.trend.evidence", lang, scope=scope, first=fmt_pct(change.first_rate),
                        p1=change.first_period, second=fmt_pct(change.second_rate), p2=change.second_period,
-                       diff=fmt_pp(change.change), p=fmt_pvalue(change.p_value)),
+                       diff=fmt_pp(change.change), p=fmt_p(change.p_value)),
             metrics={t("metric.first_half", lang): fmt_pct(change.first_rate),
                      t("metric.second_half", lang): fmt_pct(change.second_rate),
                      t("metric.difference", lang): fmt_pp(change.change),
@@ -314,7 +314,7 @@ def _rule_retention(events: pd.DataFrame, lang: str, alpha: float,
         title=t("insight.retention.title", lang), priority="high" if (r1 - r2) / r1 >= 0.2 else "medium",
         affected=t("insight.affected.cohorts", lang),
         evidence=t("insight.retention.evidence", lang, first=fmt_pct(r1), second=fmt_pct(r2),
-                   n1=fmt_int(n1), n2=fmt_int(n2), p=fmt_pvalue(p_value)),
+                   n1=fmt_int(n1), n2=fmt_int(n2), p=fmt_p(p_value)),
         metrics={t("metric.first_half", lang): fmt_pct(r1), t("metric.second_half", lang): fmt_pct(r2),
                  t("metric.difference", lang): fmt_pp(r2 - r1), t("metric.p_value", lang): fmt_pvalue(p_value)},
         possible_explanations=_tl("expl.retention", lang),
@@ -348,9 +348,9 @@ def _rule_experiment(result: FunnelResult, events: pd.DataFrame, lang: str, alph
     }
     evidence = t("insight.ab.evidence", lang, a=a["group"], b=b["group"], ra=fmt_pct(res.rate_a),
                  rb=fmt_pct(res.rate_b), na=fmt_int(res.n_a), nb=fmt_int(res.n_b),
-                 diff=fmt_pp(res.absolute_difference), p=fmt_pvalue(res.p_value))
+                 diff=fmt_pp(res.absolute_difference), p=fmt_p(res.p_value))
     if srm_p < 0.01:
-        evidence += " " + t("insight.ab.srm", lang, p=fmt_pvalue(srm_p))
+        evidence += " " + t("insight.ab.srm", lang, p=fmt_p(srm_p))
     return [Insight(
         rule="experiment_difference" if res.significant else "experiment_no_difference",
         category=t("cat.experiment", lang),
@@ -390,7 +390,7 @@ def _rule_errors(result: FunnelResult, events: pd.DataFrame, lang: str, entity: 
         priority="high" if p_value < 0.05 and (r_ok - r_err) / max(r_ok, 1e-9) >= 0.3 else "medium",
         affected=t("insight.affected.error_users", lang, n=fmt_int(n_err)),
         evidence=t("insight.errors.evidence", lang, n=fmt_int(n_err), entity=entity, r_err=fmt_pct(r_err),
-                   r_ok=fmt_pct(r_ok), codes=top_text, p=fmt_pvalue(p_value)),
+                   r_ok=fmt_pct(r_ok), codes=top_text, p=fmt_p(p_value)),
         metrics={t("metric.users_with_errors", lang): fmt_int(n_err),
                  t("metric.conv_with_errors", lang): fmt_pct(r_err),
                  t("metric.conv_without_errors", lang): fmt_pct(r_ok),

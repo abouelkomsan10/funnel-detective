@@ -61,6 +61,8 @@ def test_column_mapping_suggestion_and_application():
     assert mapping["traffic_source"] == "utm_source"
     assert mapping["experiment_group"] == "Variant"
     assert missing_required_fields(mapping) == []
+    other = suggest_column_mapping(["Customer", "When", "Action"])
+    assert (other["user_id"], other["timestamp"], other["event_name"]) == ("Customer", "When", "Action")
     raw = pd.DataFrame([[1, "2026-01-01", "visit", "mobile", "ads", "A"]], columns=columns)
     mapped = apply_column_mapping(raw, mapping)
     assert "user_id" in mapped and "session_id" not in mapped  # unmapped optional fields are not invented

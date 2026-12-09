@@ -41,8 +41,10 @@ ROW_ORDER_COLUMN = "_row"
 # Synonyms used to auto-suggest a column mapping for uploaded files.
 COLUMN_SYNONYMS: dict[str, list[str]] = {
     "event_id": ["event_id", "eventid", "id", "event_uuid", "uuid", "insert_id"],
-    "user_id": ["user_id", "userid", "user", "uid", "customer_id", "client_id", "visitor_id", "distinct_id", "account_id"],
-    "timestamp": ["timestamp", "time", "datetime", "event_time", "event_timestamp", "ts", "date", "created_at", "event_date"],
+    "user_id": ["user_id", "userid", "user", "uid", "customer_id", "client_id", "visitor_id", "distinct_id", "account_id",
+                "customer", "client", "member", "visitor"],
+    "timestamp": ["timestamp", "time", "datetime", "event_time", "event_timestamp", "ts", "date", "created_at", "event_date",
+                  "when", "occurred_at", "logged_at"],
     "event_name": ["event_name", "event", "eventname", "event_type", "action", "name", "event_action"],
     "session_id": ["session_id", "sessionid", "session", "visit_id"],
     "device_type": ["device_type", "device", "devicecategory", "device_category", "platform"],

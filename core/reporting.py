@@ -17,7 +17,7 @@ import pandas as pd
 from core import __version__
 from core.ab_testing import ABTestResult
 from core.bottlenecks import BottleneckReport
-from core.formatting import fmt_duration, fmt_int, fmt_pct, fmt_pp, fmt_pvalue, is_missing
+from core.formatting import fmt_duration, fmt_int, fmt_pct, fmt_p, fmt_pp, fmt_pvalue, is_missing
 from core.funnel_engine import FunnelResult
 from core.i18n import t
 from core.insights import Insight
@@ -201,7 +201,7 @@ def build_html_report(c: ReportContent) -> str:
         scope = tc.scope or t("insight.affected.whole_funnel", L)
         parts.append(f"<li>{_esc(t('bn.trend', L))} ({_esc(scope)}): {fmt_pct(tc.first_rate)} ({_esc(tc.first_period)}) → "
                      f"{fmt_pct(tc.second_rate)} ({_esc(tc.second_period)}), {fmt_pp(tc.change)}, "
-                     f"p = {fmt_pvalue(tc.p_value)}</li>")
+                     f"{fmt_p(tc.p_value)}</li>")
     parts.append("</ul>")
 
     # 4. Segments
@@ -244,7 +244,7 @@ def build_html_report(c: ReportContent) -> str:
                      f"({_esc(t('ab.ci_short', L))} {fmt_pp(ab.diff_ci[0], 2)} … {fmt_pp(ab.diff_ci[1], 2)}); "
                      f"{_esc(t('ab.relative', L))}: {fmt_pct(ab.relative_improvement)}; "
                      f"{_esc(t('ab.method', L))}: {_esc(t('ab.method.' + ab.method, L))}; "
-                     f"p = {fmt_pvalue(ab.p_value)}; α = {ab.alpha}.</p>")
+                     f"{fmt_p(ab.p_value)}; α = {ab.alpha}.</p>")
         parts.append(f"<p class='note'>{_esc(t('ab.significant_text' if ab.significant else 'ab.not_significant_text', L))} "
                      f"{_esc(t('ab.business_caveat', L))}</p>")
     else:

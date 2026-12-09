@@ -37,7 +37,7 @@ def funnel_chart(stages: pd.DataFrame, bottleneck_step: int | None, entity_label
              for lbl, r in zip(labels, stages.itertuples())]
     fig = go.Figure(go.Funnel(
         y=labels, x=stages["entities"], marker=dict(color=colors),
-        texttemplate="%{value:,} (%{percentInitial:.1%})", textposition="inside",
+        texttemplate="%{value:,} (%{percentInitial:.1%})", textposition="auto",
         hovertext=hover, hoverinfo="text", connector=dict(line=dict(color=GREY, width=1)),
     ))
     return _layout(fig, height=max(260, 70 * len(stages)))
@@ -176,7 +176,7 @@ def ab_chart(labels: tuple[str, str], rates: tuple[float, float], cis: tuple[tup
         x=list(labels), y=list(rates), marker_color=[GREY, INDIGO],
         error_y=dict(type="data", symmetric=False, array=[max(0, cis[i][1] - rates[i]) for i in range(2)],
                      arrayminus=[max(0, rates[i] - cis[i][0]) for i in range(2)], color="#334155"),
-        text=[fmt_pct(r, 2) for r in rates], textposition="outside",
+        text=[fmt_pct(r, 2) for r in rates], textposition="inside", insidetextanchor="middle",
     ))
     fig.update_yaxes(tickformat=".1%", rangemode="tozero")
     return _layout(fig, height=320)

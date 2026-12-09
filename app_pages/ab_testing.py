@@ -10,7 +10,7 @@ from components.state import current_funnel, filtered_events, get_dataset, tr
 from components.ui import kpi_card, page_header
 from core.ab_testing import (ABInputError, ABTestResult, evaluate_ab_test, experiment_from_funnel,
                              required_sample_size, sample_ratio_mismatch)
-from core.formatting import fmt_int, fmt_pct, fmt_pp, fmt_pvalue
+from core.formatting import fmt_int, fmt_pct, fmt_pp, fmt_p, fmt_pvalue
 
 ss = st.session_state
 ALPHAS = [0.01, 0.05, 0.10]
@@ -75,7 +75,7 @@ with tabs[0]:
             render_result(res, (tr("ab.group_a"), tr("ab.group_b")))
             srm = sample_ratio_mismatch(int(n_a), int(n_b))
             if srm < 0.01:
-                st.warning(tr("ab.srm_warning", p=fmt_pvalue(srm)))
+                st.warning(tr("ab.srm_warning", p=fmt_p(srm)))
             if st.button(tr("ab.use_in_report"), key="ab_use_manual", icon=":material/note_add:"):
                 ss["ab_report"] = {"result": res, "labels": (tr("ab.group_a"), tr("ab.group_b"))}
                 st.toast(tr("ab.saved_to_report"))
@@ -99,11 +99,11 @@ with tabs[1]:
                 st.info(tr("ab.need_two_groups"))
             else:
                 c = st.columns(4)
-                ga = c[0].selectbox(tr("ab.control"), groups, index=0, key="abd_a")
-                gb = c[1].selectbox(tr("ab.variant"), groups, index=1, key="abd_b")
+                ga = c[0].selectbox(tr("ab.control"), groups, index=0, key=f"abd_a_{dataset.key}")
+                gb = c[1].selectbox(tr("ab.variant"), groups, index=1, key=f"abd_b_{dataset.key}")
                 stages = list(result.config.stages)
                 target = c[2].selectbox(tr("ab.target_stage"), list(range(2, len(stages) + 1)),
-                                        index=len(stages) - 2, key="abd_target",
+                                        index=len(stages) - 2, key=f"abd_target_{dataset.key}_{len(stages)}",
                                         format_func=lambda s: f"{s}. {stages[s - 1]}")
                 alpha_d = c[3].selectbox(tr("common.alpha"), ALPHAS, index=1, key="abd_alpha")
                 st.caption(tr("ab.data_definition", first=stages[0], funnel=" → ".join(stages)))
@@ -124,9 +124,9 @@ with tabs[1]:
                     nb, xb = int(table.loc[gb, "entered"]), int(table.loc[gb, "converted"])
                     srm = sample_ratio_mismatch(na, nb)
                     if srm < 0.01:
-                        st.warning(tr("ab.srm_warning", p=fmt_pvalue(srm)))
+                        st.warning(tr("ab.srm_warning", p=fmt_p(srm)))
                     else:
-                        st.caption(tr("ab.srm_ok", p=fmt_pvalue(srm)))
+                        st.caption(tr("ab.srm_ok", p=fmt_p(srm)))
                     try:
                         res = evaluate_ab_test(na, xa, nb, xb, alpha_d)
                     except ABInputError as exc:

@@ -101,8 +101,8 @@ def reset_funnel_for_source(source: str) -> None:
         ss["funnel_stages"] = []
         ss["window_enabled"], ss["window_value"], ss["window_unit"] = True, 7, "days"
     ss["entity"] = ENTITY_USER
-    for key in ("flt_dates", "flt_device_type", "flt_traffic_source", "flt_country", "ab_report"):
-        ss.pop(key, None)
+    ss.pop("ab_report", None)
+    ss.pop("report_html", None)
 
 
 def set_source(source: str) -> None:
@@ -164,14 +164,29 @@ def get_dataset() -> Dataset | None:
 FILTER_DIMENSIONS = ("device_type", "traffic_source", "country")
 
 
+def filter_key(name: str, dataset: Dataset) -> str:
+    """Widget key of a sidebar filter.
+
+    The key includes the dataset key: the browser re-sends a widget's last
+    value on every rerun, so a filter from one dataset (e.g. its date range)
+    would otherwise leak into the next dataset.
+    """
+    return f"flt_{name}_{dataset.key}_{st.session_state.get('filter_generation', 0)}"
+
+
 def filter_state(dataset: Dataset) -> tuple:
     """Hashable description of the active filters."""
     ss = st.session_state
-    dates = ss.get("flt_dates")
+    dates = ss.get(filter_key("dates", dataset))
     date_part = tuple(str(d) for d in dates) if isinstance(dates, (tuple, list)) and len(dates) == 2 else ()
-    dims = tuple((d, tuple(sorted(ss.get(f"flt_{d}", []) or []))) for d in FILTER_DIMENSIONS
+    dims = tuple((d, tuple(sorted(ss.get(filter_key(d, dataset), []) or []))) for d in FILTER_DIMENSIONS
                  if d in dataset.events.columns)
     return date_part, dims
+
+
+def reset_filters() -> None:
+    """Reset all filters by moving to a new generation of widget keys."""
+    st.session_state["filter_generation"] = st.session_state.get("filter_generation", 0) + 1
 
 
 @st.cache_data(show_spinner=False, max_entries=16)

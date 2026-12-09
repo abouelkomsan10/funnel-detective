@@ -43,19 +43,39 @@ def activity_days(events: pd.DataFrame, activity_events: list[str] | None = None
     return days.reset_index(drop=True)
 
 
-def day_n_retention(days: pd.DataFrame, n: int, last_day: pd.Timestamp, mode: str = "exact") -> dict:
-    """Retention for day ``n`` with right-censoring. Returns counts and rate."""
+def retention_table(days: pd.DataFrame, day_numbers: list[int] | tuple[int, ...], mode: str = "exact",
+                    last_day: pd.Timestamp | None = None) -> pd.DataFrame:
+    """Day-N retention for several N with right-censoring (vectorised).
+
+    ``days`` is the output of :func:`activity_days`. A user is eligible for
+    day N when ``cohort_day + N <= last_day``.
+    """
+    columns = ["day", "eligible", "retained", "rate"]
     if days.empty:
-        return {"day": n, "eligible": 0, "retained": 0, "rate": float("nan")}
-    cohorts = days.groupby("user_id")["cohort_day"].first()
-    eligible_users = cohorts[cohorts + pd.Timedelta(days=n) <= last_day].index
-    eligible = len(eligible_users)
-    subset = days[days["user_id"].isin(eligible_users)]
-    if mode == "rolling":
-        retained = subset.loc[subset["day_offset"] >= n, "user_id"].nunique()
-    else:
-        retained = subset.loc[subset["day_offset"] == n, "user_id"].nunique()
-    return {"day": n, "eligible": int(eligible), "retained": int(retained), "rate": safe_div(retained, eligible)}
+        return pd.DataFrame([{"day": n, "eligible": 0, "retained": 0, "rate": float("nan")} for n in day_numbers],
+                            columns=columns)
+    last_day = last_day if last_day is not None else days["day"].max()
+    per_user = days.groupby("user_id").agg(cohort_day=("cohort_day", "first"), max_offset=("day_offset", "max"))
+    observed = (last_day - per_user["cohort_day"]).dt.days.to_numpy()
+    max_offset = per_user["max_offset"].to_numpy()
+    offsets = days["day_offset"].to_numpy()
+    observed_per_row = (last_day - days["cohort_day"]).dt.days.to_numpy()
+    rows = []
+    for n in day_numbers:
+        eligible_users = observed >= n
+        eligible = int(eligible_users.sum())
+        if mode == "rolling":
+            retained = int((eligible_users & (max_offset >= n)).sum())
+        else:
+            # (user, day) pairs are unique, so counting rows counts users.
+            retained = int(((offsets == n) & (observed_per_row >= n)).sum())
+        rows.append({"day": n, "eligible": eligible, "retained": retained, "rate": safe_div(retained, eligible)})
+    return pd.DataFrame(rows, columns=columns)
+
+
+def day_n_retention(days: pd.DataFrame, n: int, last_day: pd.Timestamp, mode: str = "exact") -> dict:
+    """Retention for a single day ``n`` with right-censoring."""
+    return retention_table(days, [n], mode, last_day).iloc[0].to_dict()
 
 
 def retention_summary(events: pd.DataFrame, activity_events: list[str] | None = None,
@@ -63,8 +83,7 @@ def retention_summary(events: pd.DataFrame, activity_events: list[str] | None = 
     days = activity_days(events, activity_events)
     if days.empty:
         return pd.DataFrame(columns=["day", "eligible", "retained", "rate"])
-    last_day = days["day"].max()
-    return pd.DataFrame([day_n_retention(days, n, last_day, mode) for n in days_list])
+    return retention_table(days, days_list, mode)
 
 
 def retention_curve(events: pd.DataFrame, activity_events: list[str] | None = None,
@@ -73,8 +92,7 @@ def retention_curve(events: pd.DataFrame, activity_events: list[str] | None = No
     days = activity_days(events, activity_events)
     if days.empty:
         return pd.DataFrame(columns=["day", "eligible", "retained", "rate"])
-    last_day = days["day"].max()
-    return pd.DataFrame([day_n_retention(days, n, last_day, mode) for n in range(0, max_day + 1)])
+    return retention_table(days, list(range(0, max_day + 1)), mode)
 
 
 def weekly_cohort_matrix(events: pd.DataFrame, activity_events: list[str] | None = None,

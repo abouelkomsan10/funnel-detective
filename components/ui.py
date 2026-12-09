@@ -6,8 +6,8 @@ from pathlib import Path
 
 import streamlit as st
 
-from components.state import (DEMO_SOURCES, FILTER_DIMENSIONS, SOURCE_UPLOAD, Dataset, date_bounds,
-                              get_dataset, lang, set_source, tr)
+from components.state import (DEMO_SOURCES, FILTER_DIMENSIONS, SOURCE_UPLOAD, Dataset, date_bounds, filter_key,
+                              get_dataset, lang, reset_filters, set_source, tr)
 from core.formatting import fmt_int
 from core.i18n import SUPPORTED_LANGUAGES
 from core.insights import Insight
@@ -24,12 +24,14 @@ CSS = """
 .fd-header p {margin: 0; opacity: 0.72; font-size: 0.98rem;}
 .fd-pill {display:inline-block; padding: 2px 10px; border-radius: 999px; font-size: 0.75rem; font-weight: 600;
           margin-right: 6px; vertical-align: middle;}
-.fd-pill.synthetic {background: rgba(245,158,11,0.16); color: #B45309; border: 1px solid rgba(245,158,11,0.45);}
-.fd-pill.uploaded {background: rgba(14,165,233,0.14); color: #0369A1; border: 1px solid rgba(14,165,233,0.4);}
-.fd-pill.high {background: rgba(239,68,68,0.14); color: #DC2626; border: 1px solid rgba(239,68,68,0.45);}
-.fd-pill.medium {background: rgba(245,158,11,0.14); color: #D97706; border: 1px solid rgba(245,158,11,0.45);}
-.fd-pill.low {background: rgba(16,185,129,0.14); color: #059669; border: 1px solid rgba(16,185,129,0.45);}
-.fd-pill.cat {background: rgba(99,102,241,0.12); color: #6366F1; border: 1px solid rgba(99,102,241,0.35);}
+/* Solid pills with white text keep >= 4.5:1 contrast in both light and dark themes. */
+.fd-pill {color: #FFFFFF;}
+.fd-pill.synthetic {background: #B45309;}
+.fd-pill.uploaded {background: #0369A1;}
+.fd-pill.high {background: #B91C1C;}
+.fd-pill.medium {background: #B45309;}
+.fd-pill.low {background: #047857;}
+.fd-pill.cat {background: #4F46E5;}
 .fd-source {font-size: 0.82rem; line-height: 1.35;}
 .fd-source b {font-size: 0.9rem;}
 .fd-muted {opacity: 0.7; font-size: 0.85rem;}
@@ -64,12 +66,12 @@ def synthetic_notice(dataset: Dataset) -> None:
 
 def no_data_state() -> None:
     st.info(tr("empty.no_upload"))
-    st.page_link("pages/data_upload.py", label=tr("empty.go_upload"), icon=":material/upload_file:")
+    st.page_link("app_pages/data_upload.py", label=tr("empty.go_upload"), icon=":material/upload_file:")
 
 
 def no_funnel_state() -> None:
     st.info(tr("empty.no_funnel"))
-    st.page_link("pages/funnel.py", label=tr("empty.go_funnel"), icon=":material/filter_alt:")
+    st.page_link("app_pages/funnel.py", label=tr("empty.go_funnel"), icon=":material/filter_alt:")
 
 
 def require_dataset() -> Dataset | None:
@@ -165,17 +167,11 @@ def render_sidebar() -> None:
             return
         st.divider()
         st.markdown(f"**{tr('sidebar.filters')}**")
-        current_dates = st.session_state.get("flt_dates", bounds)
-        if not (isinstance(current_dates, (tuple, list)) and len(current_dates) == 2):
-            current_dates = bounds
-        st.date_input(tr("filters.date_range"), value=tuple(current_dates), min_value=bounds[0],
-                      max_value=bounds[1], key="flt_dates", format="YYYY-MM-DD")
+        st.date_input(tr("filters.date_range"), value=bounds, min_value=bounds[0], max_value=bounds[1],
+                      key=filter_key("dates", dataset), format="YYYY-MM-DD")
         for dim in FILTER_DIMENSIONS:
             if dim in ev.columns and ev[dim].notna().any():
                 values = sorted(ev[dim].dropna().unique().tolist())
-                st.multiselect(tr(f"dim.{dim}"), values, key=f"flt_{dim}", placeholder=tr("filters.all"))
-        if st.button(tr("filters.reset"), icon=":material/restart_alt:", width="stretch"):
-            for key in ("flt_dates",) + tuple(f"flt_{d}" for d in FILTER_DIMENSIONS):
-                st.session_state.pop(key, None)
-            st.rerun()
+                st.multiselect(tr(f"dim.{dim}"), values, key=filter_key(dim, dataset), placeholder=tr("filters.all"))
+        st.button(tr("filters.reset"), icon=":material/restart_alt:", width="stretch", on_click=reset_filters)
         st.caption(tr("sidebar.privacy"))

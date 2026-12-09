@@ -78,6 +78,14 @@ def test_russian_insights(hand_events):
     assert all(i.limitations for i in insights)
 
 
+@pytest.mark.parametrize("seconds, text", [
+    (0, "0s"), (59.6, "1m 00s"), (959.7, "16m 00s"), (3599.6, "1h 00m"), (5400, "1h 30m"),
+    (3 * 86400, "3d"), (3.5 * 86400, "3.5d"), (float("nan"), "—"), (-5, "—"),
+])
+def test_duration_formatting(seconds, text):
+    assert fmt_duration(seconds) == text
+
+
 def test_stage_topics():
     assert stage_topic("checkout") == "checkout"
     assert stage_topic("add_to_cart") == "cart"

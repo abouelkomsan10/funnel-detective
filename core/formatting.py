@@ -63,6 +63,15 @@ def fmt_pvalue(value: float | None) -> str:
     return f"{value:.4f}"
 
 
+def fmt_p(value: float | None) -> str:
+    """A complete p-value expression for sentences: 'p = 0.0032' or 'p < 0.0001'."""
+    if is_missing(value):
+        return f"p = {UNAVAILABLE}"
+    if value < 0.0001:
+        return "p < 0.0001"
+    return f"p = {value:.4f}"
+
+
 def fmt_duration(seconds: float | None) -> str:
     """Render a duration in seconds as a compact human string (e.g. '2h 05m')."""
     if is_missing(seconds):
@@ -70,18 +79,16 @@ def fmt_duration(seconds: float | None) -> str:
     seconds = float(seconds)
     if seconds < 0:
         return UNAVAILABLE
-    if seconds < 60:
-        return f"{seconds:.0f}s"
-    minutes = seconds / 60
-    if minutes < 60:
-        whole = int(minutes)
-        return f"{whole}m {int(round(seconds - whole * 60)):02d}s"
-    hours = minutes / 60
-    if hours < 48:
-        whole = int(hours)
-        return f"{whole}h {int(round(minutes - whole * 60)):02d}m"
-    days = hours / 24
-    return f"{days:.1f}d"
+    total = int(round(seconds))
+    if total < 60:
+        return f"{total}s"
+    if total < 3600:
+        return f"{total // 60}m {total % 60:02d}s"
+    total_minutes = int(round(seconds / 60))
+    if total_minutes < 48 * 60:
+        return f"{total_minutes // 60}h {total_minutes % 60:02d}m"
+    days = seconds / 86400
+    return f"{days:.0f}d" if abs(days - round(days)) < 0.05 else f"{days:.1f}d"
 
 
 def to_python(value: object) -> object:

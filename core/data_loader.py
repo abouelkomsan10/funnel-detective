@@ -35,7 +35,14 @@ def _read_csv_bytes(raw: bytes) -> pd.DataFrame:
         except UnicodeDecodeError as exc:
             last_error = exc
             continue
-        # Let pandas sniff the delimiter (comma, semicolon, tab...).
+        # Fast path: comma-separated (C parser). If that yields a single column,
+        # let pandas sniff the delimiter (semicolon, tab...) with the Python engine.
+        try:
+            df = pd.read_csv(io.StringIO(text), dtype=str, keep_default_na=True)
+            if len(df.columns) > 1:
+                return df
+        except Exception as exc:  # noqa: BLE001 - try the sniffing parser below
+            last_error = exc
         try:
             df = pd.read_csv(io.StringIO(text), sep=None, engine="python", dtype=str, keep_default_na=True)
         except Exception as exc:  # noqa: BLE001 - surface a friendly error below

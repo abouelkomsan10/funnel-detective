@@ -70,7 +70,7 @@ with left:
                 bottleneck_box(tr("overview.bottleneck_title", transition=top["transition"]),
                                tr("overview.bottleneck_detail", drop=fmt_pct(top["drop_off_rate"]),
                                   lost=fmt_int(top["lost"]), entered=fmt_int(top["entered"])))
-            st.page_link("pages/funnel.py", label=tr("overview.open_funnel"), icon=":material/arrow_forward:")
+            st.page_link("app_pages/funnel.py", label=tr("overview.open_funnel"), icon=":material/arrow_forward:")
         else:
             no_funnel_state()
 
@@ -88,13 +88,14 @@ with right:
                                       default="active_users", selection_mode="single", key="ov_metric")
         chosen = chosen or "active_users"
         st.plotly_chart(charts.daily_activity_chart(daily_plot, {chosen: series[chosen]}), width="stretch")
+        st.caption(tr("overview.partial_day"))
 
 with st.container(border=True):
     st.subheader(tr("overview.event_volume"))
     breakdown = sql_queries.event_breakdown(events)
     all_events = breakdown["event_name"].tolist()
     default = [e for e in (result.config.stages if result is not None else []) if e in all_events] or all_events[:4]
-    selected = st.multiselect(tr("overview.event_filter"), all_events, default=default, key="ov_events")
+    selected = st.multiselect(tr("overview.event_filter"), all_events, default=default, key=f"ov_events_{dataset.key}")
     if selected:
         st.plotly_chart(charts.event_volume_chart(events, selected), width="stretch")
     else:

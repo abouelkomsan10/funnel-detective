@@ -8,9 +8,9 @@ import streamlit as st
 from components import charts
 from components.state import current_funnel, filter_state, filtered_events, get_dataset, tr
 from components.ui import no_funnel_state, page_header, require_dataset, synthetic_notice
-from core.formatting import fmt_duration, fmt_int, fmt_pct, fmt_pp, fmt_pvalue
+from core.formatting import fmt_duration, fmt_int, fmt_pct, fmt_pp, fmt_p, fmt_pvalue
 from core.reporting import to_safe_csv
-from core.segmentation import (INSUFFICIENT_SAMPLE, SegmentComparison, available_dimensions, compare_segments,
+from core.segmentation import (INSUFFICIENT_SAMPLE, MISSING_LABEL, SegmentComparison, available_dimensions, compare_segments,
                                underperforming_segments)
 
 
@@ -36,7 +36,7 @@ if result is None or result.n_entered == 0:
 dims = available_dimensions(events)
 with st.container(border=True):
     c = st.columns([2, 3, 1.3, 1])
-    dimension = c[0].selectbox(tr("seg.dimension"), dims, format_func=lambda d: tr(f"dim.{d}"), key="seg_dim")
+    dimension = c[0].selectbox(tr("seg.dimension"), dims, format_func=lambda d: tr(f"dim.{d}"), key=f"seg_dim_{dataset.key}")
     min_sample = c[2].number_input(tr("seg.min_sample"), min_value=INSUFFICIENT_SAMPLE, max_value=100_000, value=100,
                                    step=10, help=tr("seg.min_sample_help"), key="seg_min")
     alpha = c[3].selectbox(tr("common.alpha"), [0.01, 0.05, 0.10], index=1, key="seg_alpha")
@@ -52,7 +52,9 @@ if table.empty:
     st.stop()
 
 all_segments = table["segment"].tolist()
-selected = c[1].multiselect(tr("seg.segments"), all_segments, default=all_segments[:8], key=f"seg_sel_{dimension}",
+# Tiny "(missing)" buckets distort chart scales, so they are opt-in.
+default_segments = [s for s in all_segments if s != MISSING_LABEL][:8] or all_segments[:8]
+selected = c[1].multiselect(tr("seg.segments"), all_segments, default=default_segments, key=f"seg_sel_{dimension}_{dataset.key}",
                             help=tr("seg.segments_help"))
 if len(selected) < 2:
     st.info(tr("seg.pick_two"))
@@ -70,7 +72,7 @@ weak = weak[weak["segment"].isin(selected)]
 if len(weak):
     for _, row in weak.iterrows():
         st.error(tr("seg.weak_found", segment=row["segment"], rate=fmt_pct(row["conversion_rate"]),
-                    rest=fmt_pct(row["rest_conversion_rate"]), p=fmt_pvalue(row["p_adjusted"])))
+                    rest=fmt_pct(row["rest_conversion_rate"]), p=fmt_p(row["p_adjusted"])))
 else:
     st.success(tr("seg.no_weak"))
 
@@ -112,8 +114,8 @@ with st.container(border=True):
     st.plotly_chart(charts.dropoff_heatmap(trans), width="stretch")
 
     pairs = st.columns(2)
-    seg_a = pairs[0].selectbox(tr("seg.compare_a"), selected, index=0, key="seg_a")
-    seg_b = pairs[1].selectbox(tr("seg.compare_b"), selected, index=1 if len(selected) > 1 else 0, key="seg_b")
+    seg_a = pairs[0].selectbox(tr("seg.compare_a"), selected, index=0, key=f"seg_a_{dataset.key}")
+    seg_b = pairs[1].selectbox(tr("seg.compare_b"), selected, index=1 if len(selected) > 1 else 0, key=f"seg_b_{dataset.key}")
     a = trans[trans["segment"] == seg_a].set_index("transition")
     b = trans[trans["segment"] == seg_b].set_index("transition")
     order = a.sort_values("from_step").index

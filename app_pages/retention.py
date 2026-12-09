@@ -35,7 +35,7 @@ if events.empty:
 with st.container(border=True):
     c = st.columns([3, 2, 1.2])
     event_names = events["event_name"].value_counts().index.tolist()
-    activity = c[0].multiselect(tr("ret.activity"), event_names, key="ret_activity", placeholder=tr("ret.any_event"),
+    activity = c[0].multiselect(tr("ret.activity"), event_names, key=f"ret_activity_{dataset.key}", placeholder=tr("ret.any_event"),
                                 help=tr("ret.activity_help"))
     mode = c[1].radio(tr("ret.mode"), ["exact", "rolling"], format_func=lambda m: tr(f"ret.mode.{m}"),
                       horizontal=True, key="ret_mode", help=tr("ret.mode_help"))

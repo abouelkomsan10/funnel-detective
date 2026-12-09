@@ -26,13 +26,13 @@ inject_css()
 st.logo(str(ROOT / "assets" / "logo.svg"), icon_image=str(ROOT / "assets" / "icon.svg"), size="large")
 
 pages = [
-    st.Page("pages/overview.py", title=tr("nav.overview"), icon=":material/space_dashboard:", default=True),
-    st.Page("pages/data_upload.py", title=tr("nav.data"), icon=":material/upload_file:"),
-    st.Page("pages/funnel.py", title=tr("nav.funnel"), icon=":material/filter_alt:"),
-    st.Page("pages/segmentation.py", title=tr("nav.segments"), icon=":material/groups:"),
-    st.Page("pages/retention.py", title=tr("nav.retention"), icon=":material/event_repeat:"),
-    st.Page("pages/ab_testing.py", title=tr("nav.ab"), icon=":material/science:"),
-    st.Page("pages/insights_reports.py", title=tr("nav.insights"), icon=":material/lightbulb:"),
+    st.Page("app_pages/overview.py", title=tr("nav.overview"), icon=":material/space_dashboard:", default=True),
+    st.Page("app_pages/data_upload.py", title=tr("nav.data"), icon=":material/upload_file:"),
+    st.Page("app_pages/funnel.py", title=tr("nav.funnel"), icon=":material/filter_alt:"),
+    st.Page("app_pages/segmentation.py", title=tr("nav.segments"), icon=":material/groups:"),
+    st.Page("app_pages/retention.py", title=tr("nav.retention"), icon=":material/event_repeat:"),
+    st.Page("app_pages/ab_testing.py", title=tr("nav.ab"), icon=":material/science:"),
+    st.Page("app_pages/insights_reports.py", title=tr("nav.insights"), icon=":material/lightbulb:"),
 ]
 
 navigation = st.navigation(pages, position="sidebar")
