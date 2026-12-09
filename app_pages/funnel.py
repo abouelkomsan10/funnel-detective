@@ -204,7 +204,7 @@ with tabs[0]:
         conversion_from_previous=result.stages["conversion_from_previous"].map(fmt_pct),
         conversion_from_start=result.stages["conversion_from_start"].map(fmt_pct))
     st.dataframe(stage_table.rename(columns={"step": tr("col.step"), "stage": tr("col.stage"),
-                                             "entities": entity_label,
+                                             "entities": tr(f"entity.{result.config.entity}"),
                                              "conversion_from_previous": tr("col.conv_prev"),
                                              "conversion_from_start": tr("col.conv_start")}),
                  hide_index=True, width="stretch")
