@@ -19,7 +19,7 @@ Product teams routinely ask "where do we lose users?". A common shortcut divides
 5. **Experimentation** — two-proportion z-test (Fisher's exact test for small expected counts), Wald interval for the difference, sample-ratio check, sample-size planning.
 6. **Retention** — calendar-day cohorts with right-censoring.
 7. **Insight generation** — rule-based, separating measured evidence from hypotheses and recommended investigation.
-8. **Verification** — hand-computed expectations, an independent SQL implementation, and comparison with statsmodels/SciPy (100 automated tests).
+8. **Verification** — hand-computed expectations, an independent SQL implementation, and comparison with statsmodels/SciPy (102 automated tests).
 
 ## 3. Datasets
 

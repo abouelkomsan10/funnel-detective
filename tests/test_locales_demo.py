@@ -91,3 +91,14 @@ def test_education_demo_contains_funnel_events():
     assert {"landing_page", "registration", "activation", "first_lesson", "lesson_completed",
             "return_visit", "subscription"} <= names
     assert "user_type" in available_dimensions(df.assign(timestamp=pd.to_datetime(df["timestamp"], errors="coerce")))
+
+
+def test_demo_exports_are_labelled_synthetic():
+    from components.state import Dataset, export_name
+    from core.validation import ValidationReport
+    demo = Dataset(key="demo", source="demo_ecommerce", name="Demo", events=pd.DataFrame(),
+                   report=ValidationReport(), is_synthetic=True)
+    upload = Dataset(key="u", source="upload", name="mine.csv", events=pd.DataFrame(),
+                     report=ValidationReport(), is_synthetic=False)
+    assert export_name(demo, "funnel_stages.csv") == "SYNTHETIC_demo_funnel_stages.csv"
+    assert export_name(upload, "funnel_stages.csv") == "funnel_stages.csv"

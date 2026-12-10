@@ -6,7 +6,7 @@ import pandas as pd
 import streamlit as st
 
 from components import charts
-from components.state import current_funnel, filter_state, filtered_events, get_dataset, tr
+from components.state import export_name, current_funnel, filter_state, filtered_events, get_dataset, tr
 from components.ui import no_funnel_state, page_header, require_dataset, synthetic_notice
 from core.formatting import fmt_duration, fmt_int, fmt_pct, fmt_pp, fmt_p, fmt_pvalue
 from core.reporting import to_safe_csv
@@ -105,7 +105,7 @@ with st.container(border=True):
         tr("col.significant"): view["significant"].map(lambda s: "✔" if s else ""),
     })
     st.dataframe(display, hide_index=True, width="stretch")
-    st.download_button(tr("common.download_csv"), to_safe_csv(view), f"segments_{dimension}.csv", "text/csv",
+    st.download_button(tr("common.download_csv"), to_safe_csv(view), export_name(dataset, f"segments_{dimension}.csv"), "text/csv",
                        icon=":material/download:")
 
 with st.container(border=True):

@@ -8,4 +8,6 @@ scipy==1.18.1
 statsmodels==0.15.0
 duckdb==2.0.1
 openpyxl==3.1.5
+# Used automatically by openpyxl to block malicious XML in uploaded .xlsx files.
+defusedxml==0.7.1
 pytest==9.2.0

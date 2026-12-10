@@ -40,7 +40,7 @@ Missing optional columns simply disable the features that need them. **Values ar
 | Rule | Action | Reported as |
 |---|---|---|
 | `user_id`, `timestamp` or `event_name` empty | row removed | Rows missing required values |
-| timestamp present but unparseable | row removed | Invalid timestamps |
+| timestamp present but unparseable (and no other required value missing) | row removed | Invalid timestamps |
 | row identical to an earlier row | removed (first kept) | Exact duplicate rows |
 | `event_id` reused by a different row | removed (first kept) | Duplicate event IDs |
 | no `event_id`: same user + timestamp + event (+ session) | removed (first kept) | Duplicate event IDs |
@@ -48,6 +48,8 @@ Missing optional columns simply disable the features that need them. **Values ar
 | timestamp before 1990 or in the future | kept, flagged | Suspicious timestamps |
 | user in more than one experiment group | kept, flagged; excluded from A/B analysis | Users in more than one experiment group |
 | IDs stored as `123.0` (Excel) | converted to `123` | — |
+
+The two removal reasons are mutually exclusive, so *rows removed* = missing + invalid + duplicates.
 
 After cleaning, events are sorted by `timestamp` and then by their original file row (`_row`), which is the deterministic tie-breaker for identical timestamps.
 
@@ -69,5 +71,7 @@ An empty template with every column: [`data/templates/event_template.csv`](../da
 | `data/sample/demo_ecommerce.csv` | 8,000 fictional users, 44,997 raw rows, 2026-07-01 – 2026-09-29, with injected data-quality issues |
 | `data/sample/demo_education.csv` | 8,500 fictional users, 32,267 raw rows, online-learning events |
 | `data/sample/hand_verifiable_funnel.csv` | 10 users / 40 events with hand-computed expected results (see TEST_REPORT.md) |
+
+See also [`data/sample/README.md`](../data/sample/README.md). Files exported from the app while a demo dataset is active are named `SYNTHETIC_demo_*`.
 
 Countries (`Northland`, `Southmere`, `Eastvale`, `Westoria`, `Centralia`), users and products are fictional.

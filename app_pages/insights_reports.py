@@ -8,7 +8,7 @@ import pandas as pd
 import streamlit as st
 import streamlit.components.v1 as components
 
-from components.state import current_funnel, describe_filters, filter_state, filtered_events, get_dataset, lang, tr
+from components.state import export_name, current_funnel, describe_filters, filter_state, filtered_events, get_dataset, lang, tr
 from components.ui import no_funnel_state, page_header, render_insight, require_dataset, synthetic_notice
 from core.ab_testing import ABInputError, evaluate_ab_test, experiment_from_funnel
 from core.formatting import fmt_int
@@ -64,13 +64,13 @@ with tab_insights:
         render_insight(ins, expanded=idx < 2)
     st.download_button(tr("ins.download_json"),
                        json.dumps([i.to_dict() for i in insights], ensure_ascii=False, indent=2).encode("utf-8"),
-                       "insights.json", "application/json", icon=":material/data_object:")
+                       export_name(dataset, "insights.json"), "application/json", icon=":material/data_object:")
     flat = pd.DataFrame([{**{k: v for k, v in i.to_dict().items() if k not in ("metrics", "possible_explanations",
                                                                               "investigation")},
                           "metrics": "; ".join(f"{k}: {v}" for k, v in i.metrics.items()),
                           "possible_explanations": " | ".join(i.possible_explanations),
                           "investigation": " | ".join(i.investigation)} for i in insights])
-    st.download_button(tr("ins.download_csv"), to_safe_csv(flat), "insights.csv", "text/csv",
+    st.download_button(tr("ins.download_csv"), to_safe_csv(flat), export_name(dataset, "insights.csv"), "text/csv",
                        icon=":material/download:")
 
 with tab_report:
@@ -85,6 +85,8 @@ with tab_report:
     ab_choice = c[2].radio(tr("rep.ab_source"), ["auto", "saved", "none"], key="rep_ab",
                            format_func=lambda o: tr(f"rep.ab.{o}"))
 
+    report_signature = (key, lang(), tuple(seg_dims), ret_mode, ab_choice,
+                        id(st.session_state.get("ab_report")) if ab_choice == "saved" else None)
     if st.button(tr("rep.generate"), type="primary", icon=":material/description:", key="rep_generate"):
         with st.spinner(tr("rep.building")):
             comparisons = [compare_segments(result, events, d, all_events=dataset.events) for d in seg_dims]
@@ -114,31 +116,37 @@ with tab_report:
                 ab_result=ab_result, ab_labels=ab_labels,
                 total_users=int(events["user_id"].nunique()), total_events=len(events),
             )
-            st.session_state["report_html"] = build_html_report(content)
+            # Remember which settings the report was built from, so a report never
+            # outlives a change of dataset, filters, funnel, options or language.
+            st.session_state["report_html"] = (report_signature, build_html_report(content))
         st.success(tr("rep.ready"))
 
-    if st.session_state.get("report_html"):
-        st.download_button(tr("rep.download_html"), st.session_state["report_html"].encode("utf-8"),
-                           "funnel_detective_report.html", "text/html", icon=":material/download:", type="primary")
+    stored = st.session_state.get("report_html")
+    report_html = stored[1] if stored and stored[0] == report_signature else None
+    if stored and report_html is None:
+        st.info(tr("rep.outdated"))
+    if report_html:
+        st.download_button(tr("rep.download_html"), report_html.encode("utf-8"),
+                           export_name(dataset, "funnel_detective_report.html"), "text/html", icon=":material/download:", type="primary")
         st.caption(tr("rep.print_hint"))
         with st.expander(tr("rep.preview")):
-            components.html(st.session_state["report_html"], height=900, scrolling=True)
+            components.html(report_html, height=900, scrolling=True)
 
     st.divider()
     st.markdown(f"#### {tr('rep.csv_title')}")
     st.caption(tr("rep.csv_caption"))
     c = st.columns(3)
-    c[0].download_button(tr("rep.csv_stages"), to_safe_csv(result.stages), "funnel_stages.csv", "text/csv",
+    c[0].download_button(tr("rep.csv_stages"), to_safe_csv(result.stages), export_name(dataset, "funnel_stages.csv"), "text/csv",
                          width="stretch")
-    c[1].download_button(tr("rep.csv_transitions"), to_safe_csv(result.transitions), "funnel_transitions.csv",
+    c[1].download_button(tr("rep.csv_transitions"), to_safe_csv(result.transitions), export_name(dataset, "funnel_transitions.csv"),
                          "text/csv", width="stretch")
-    c[2].download_button(tr("rep.csv_entities"), _csv(result.entities, key, "entities"), "funnel_entities.csv",
+    c[2].download_button(tr("rep.csv_entities"), _csv(result.entities, key, "entities"), export_name(dataset, "funnel_entities.csv"),
                          "text/csv", width="stretch")
     c = st.columns(3)
     clean = events.drop(columns=["_row"], errors="ignore")
-    c[0].download_button(tr("rep.csv_events", n=fmt_int(len(clean))), _csv(clean, key, "events"), "clean_events.csv",
+    c[0].download_button(tr("rep.csv_events", n=fmt_int(len(clean))), _csv(clean, key, "events"), export_name(dataset, "clean_events.csv"),
                          "text/csv", width="stretch")
     c[1].download_button(tr("rep.csv_retention"), to_safe_csv(retention_summary(events, None, "exact")),
-                         "retention_summary.csv", "text/csv", width="stretch")
-    c[2].download_button(tr("ins.download_csv"), to_safe_csv(flat), "insights.csv", "text/csv", width="stretch",
+                         export_name(dataset, "retention_summary.csv"), "text/csv", width="stretch")
+    c[2].download_button(tr("ins.download_csv"), to_safe_csv(flat), export_name(dataset, "insights.csv"), "text/csv", width="stretch",
                          key="rep_ins_csv")

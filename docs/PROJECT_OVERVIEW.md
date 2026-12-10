@@ -44,6 +44,6 @@ Known patterns were planted on purpose (weak mobile checkout, a payment problem 
 ## Deliverables
 
 - Working Streamlit application (7 pages, English + Russian, light + dark)
-- Analytical Python package `core/` with 100 automated tests
+- Analytical Python package `core/` with 102 automated tests
 - Documentation, academic case study, interview Q&A, portfolio materials
 - Genuine screenshots and a generated sample report

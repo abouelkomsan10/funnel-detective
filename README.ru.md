@@ -56,7 +56,7 @@ py -3.12 -m venv .venv
 .\.venv\Scripts\python -m pytest -q
 ```
 
-**100 тестов, все пройдены** в зафиксированном запуске (Windows 11, Python 3.12.10). Подробности — в [docs/TEST_REPORT.md](docs/TEST_REPORT.md).
+**102 теста, все пройдены** в зафиксированном запуске (Windows 11, Python 3.12.10). Подробности — в [docs/TEST_REPORT.md](docs/TEST_REPORT.md).
 
 ## Результаты на синтетических данных (магазин, окно 7 дней)
 

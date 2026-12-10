@@ -64,6 +64,8 @@ def funnel_table(result) -> pd.DataFrame:
 
 
 def main() -> None:
+    # Results contain "→"; make printing safe on consoles that are not UTF-8 (e.g. Windows cp1252).
+    sys.stdout.reconfigure(encoding="utf-8")
     OUT.mkdir(parents=True, exist_ok=True)
     out("# Case study results (generated)")
     out()

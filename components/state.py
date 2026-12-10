@@ -159,6 +159,11 @@ def get_dataset() -> Dataset | None:
                    events=upload["events"], report=upload["report"], is_synthetic=False)
 
 
+def export_name(dataset: Dataset, filename: str) -> str:
+    """File name for a download; exports of demo data are marked as synthetic."""
+    return f"SYNTHETIC_demo_{filename}" if dataset.is_synthetic else filename
+
+
 # ----------------------------------------------------------------------------- filters
 
 FILTER_DIMENSIONS = ("device_type", "traffic_source", "country")

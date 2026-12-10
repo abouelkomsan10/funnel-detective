@@ -18,7 +18,7 @@ First complete release.
 - Self-contained HTML report and formula-injection-safe CSV exports.
 - English and Russian interface; light and dark themes.
 - Synthetic e-commerce and online-learning datasets with planted patterns, hand-verifiable test dataset, empty template.
-- 100 automated tests; scripts for data generation, the case study and screenshot capture.
+- 102 automated tests; scripts for data generation, the case study and screenshot capture.
 - Documentation: architecture, data schema, methodology, test report, academic case study, portfolio materials, interview Q&A.
 
 ### Fixed during end-to-end testing (before release)
@@ -26,3 +26,14 @@ First complete release.
 - Filters of one dataset leaked into another dataset (dataset-scoped widget keys).
 - Slow retention curve and slow first CSV load.
 - Duration and p-value formatting; template selector state; accessibility and dark-mode contrast.
+
+### Security and correctness fixes from the release audit (before release)
+- The app now listens on `localhost` only (Streamlit's default exposed it to the local network).
+- Event names and file names are HTML-escaped wherever they are rendered as raw HTML.
+- `.xlsx` uploads are parsed with `defusedxml` protection against malicious XML.
+- A generated HTML report is withdrawn when the dataset, filters, funnel, options or language change, so a download always matches the screen.
+- "Invalid timestamp" and "missing required value" are now mutually exclusive, so removal counts add up.
+- "Sessions" counting is disabled when the dataset has no usable `session_id`.
+- Exports created from demo data are named `SYNTHETIC_demo_*`; `data/sample/README.md` labels the sample files.
+- Phone layout: the sidebar starts collapsed and funnel-stage rows stay on one line.
+- `scripts/run_case_study.py` no longer crashes when its output is redirected on Windows.

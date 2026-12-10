@@ -6,7 +6,7 @@ import pandas as pd
 import streamlit as st
 
 from components import charts
-from components.state import (WINDOW_UNITS, current_funnel, filtered_events, get_dataset, persistent_widget,
+from components.state import (export_name, WINDOW_UNITS, current_funnel, filtered_events, get_dataset, persistent_widget,
                               session_analysis_available, set_funnel_stages, tr)
 from components.ui import bottleneck_box, kpi_card, page_header, require_dataset, synthetic_notice
 from core.bottlenecks import transition_trend
@@ -84,7 +84,9 @@ with st.container(border=True):
     if not stages:
         st.caption(tr("funnel.no_stages"))
     for i, stage in enumerate(stages):
-        cols = st.columns([0.5, 6, 0.8, 0.8, 0.8], vertical_alignment="center")
+        # The keyed container lets CSS keep this row on one line on phones.
+        cols = st.container(key=f"stagerow_{stage['id']}").columns([0.5, 6, 0.8, 0.8, 0.8],
+                                                                    vertical_alignment="center")
         cols[0].markdown(f"**{i + 1}.**")
         options = available if stage["event"] in available else [stage["event"]] + available
         ss[f"stage_sel_{stage['id']}"] = stage["event"]
@@ -121,7 +123,7 @@ with st.container(border=True):
         if not session_ok and ss.get("entity") == ENTITY_SESSION:
             ss["entity"] = ENTITY_USER
         persistent_widget(st.radio, tr("funnel.entity"), "entity", options=[ENTITY_USER, ENTITY_SESSION],
-                          format_func=lambda e: tr(f"entity.{e}"), horizontal=True,
+                          format_func=lambda e: tr(f"entity.{e}"), horizontal=True, disabled=not session_ok,
                           help=tr("funnel.entity_help") if session_ok else tr("funnel.session_unavailable"))
 
 # --- results ---------------------------------------------------------------------------
@@ -222,9 +224,9 @@ with tabs[0]:
     st.dataframe(trans_view, hide_index=True, width="stretch")
     d1, d2 = st.columns(2)
     d1.download_button(tr("common.download_csv") + " — " + tr("funnel.stages"), to_safe_csv(result.stages),
-                       "funnel_stages.csv", "text/csv", icon=":material/download:")
+                       export_name(dataset, "funnel_stages.csv"), "text/csv", icon=":material/download:")
     d2.download_button(tr("common.download_csv") + " — " + tr("funnel.transitions"), to_safe_csv(trans),
-                       "funnel_transitions.csv", "text/csv", icon=":material/download:")
+                       export_name(dataset, "funnel_transitions.csv"), "text/csv", icon=":material/download:")
 
 with tabs[1]:
     st.plotly_chart(charts.dropoff_chart(result.transitions, highlight_step), width="stretch")

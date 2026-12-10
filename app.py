@@ -15,7 +15,7 @@ st.set_page_config(
     page_title="Funnel Detective",
     page_icon=str(ROOT / "assets" / "icon.svg"),
     layout="wide",
-    initial_sidebar_state="expanded",
+    initial_sidebar_state="auto",  # open on desktop, collapsed on phones
 )
 
 from components.state import init_state, tr  # noqa: E402

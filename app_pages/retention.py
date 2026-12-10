@@ -6,7 +6,7 @@ import pandas as pd
 import streamlit as st
 
 from components import charts
-from components.state import filter_state, filtered_events, get_dataset, tr
+from components.state import export_name, filter_state, filtered_events, get_dataset, tr
 from components.ui import kpi_card, page_header, require_dataset, synthetic_notice
 from core.formatting import fmt_int, fmt_pct
 from core.reporting import to_safe_csv
@@ -84,7 +84,7 @@ with st.expander(tr("ret.tables")):
         export = rates.reset_index().melt(id_vars="cohort_week", var_name="week", value_name="retention_rate")
         export["eligible"] = eligible.reset_index().melt(id_vars="cohort_week")["value"].values
         export["retained"] = retained.reset_index().melt(id_vars="cohort_week")["value"].values
-        st.download_button(tr("common.download_csv"), to_safe_csv(export), "weekly_cohort_retention.csv", "text/csv",
+        st.download_button(tr("common.download_csv"), to_safe_csv(export), export_name(dataset, "weekly_cohort_retention.csv"), "text/csv",
                            icon=":material/download:")
 
 with st.expander(tr("ret.definitions_title")):

@@ -115,7 +115,7 @@ Python 3.12 · Streamlit 1.68 · pandas 3.1 · NumPy 2.5 · DuckDB 2.0 · SciPy 
 .\.venv\Scripts\python -m pytest -q
 ```
 
-**100 tests, all passing** on the recorded run (Windows 11, Python 3.12.10). They cover file loading, validation, the sequential funnel on a hand-verifiable dataset (out-of-order, repeated and same-timestamp events, windows, zero-user funnels), a SQL-vs-Python cross-check, segmentation, retention censoring, A/B statistics cross-checked against statsmodels and SciPy, insights, reports, CSV injection protection and translation completeness. See [docs/TEST_REPORT.md](docs/TEST_REPORT.md).
+**102 tests, all passing** on the recorded run (Windows 11, Python 3.12.10). They cover file loading, validation, the sequential funnel on a hand-verifiable dataset (out-of-order, repeated and same-timestamp events, windows, zero-user funnels), a SQL-vs-Python cross-check, segmentation, retention censoring, A/B statistics cross-checked against statsmodels and SciPy, insights, reports, CSV injection protection and translation completeness. See [docs/TEST_REPORT.md](docs/TEST_REPORT.md).
 
 ## Results on the synthetic demo (e-commerce, 7-day window)
 
@@ -157,6 +157,13 @@ docs/                   Documentation, screenshots, generated results
 - [Portfolio summary](docs/PORTFOLIO_SUMMARY.md) and [portfolio materials](docs/PORTFOLIO_MATERIALS.md)
 - [Technical interview questions](docs/DEFENSE_QUESTIONS.md)
 - [Implementation plan and decision log](IMPLEMENTATION_PLAN.md) · [Changelog](CHANGELOG.md)
+
+## Security and privacy
+
+- Everything runs locally; the server listens on `localhost` only and sends no telemetry.
+- Uploaded files stay in memory and are never written to disk or sent anywhere.
+- Event and file names are HTML-escaped; `.xlsx` parsing uses `defusedxml`; CSV exports are protected against spreadsheet formula injection.
+- Exports created from demo data are named `SYNTHETIC_demo_*`.
 
 ## Known limitations
 

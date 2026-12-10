@@ -8,19 +8,19 @@ Full log: [results/pytest_output.txt](results/pytest_output.txt) (local paths re
 
 | Result | Count |
 |---|---|
-| Passed | **100** |
+| Passed | **102** |
 | Failed | 0 |
 | Skipped / errors | 0 |
 
 | Test file | Tests | Covers |
 |---|---|---|
 | `test_funnel_engine.py` | 20 | sequential matching, out-of-order events, repeated events, identical timestamps, conversion windows (incl. inclusive boundary), later-start recovery, zero-user funnels, conversion & drop-off maths, median times, session mode, invalid configs, naive vs sequential, SQL cross-check (hand + demo data), trend completeness |
-| `test_data_loading.py` | 16 | CSV (comma, semicolon, CP1251), JSON (array, wrapper, JSON Lines), XLSX round-trip, unsupported/empty files, mapping suggestions, required columns, invalid timestamps, missing values, duplicates with/without `event_id`, ID/revenue types, epoch & time-zone parsing, tie-break ordering, multi-group users, demo data-quality issues |
+| `test_data_loading.py` | 17 | CSV (comma, semicolon, CP1251), JSON (array, wrapper, JSON Lines), XLSX round-trip, unsupported/empty files, mapping suggestions, required columns, invalid timestamps, missing values, duplicates with/without `event_id`, ID/revenue types, epoch & time-zone parsing, tie-break ordering, multi-group users, demo data-quality issues, removal counts add up |
 | `test_segmentation_bottlenecks.py` | 10 | segment counts, entry-event attribution, new vs returning, totals add up, sample flags, Holm correction, Wilson/z-test edge cases, distinct bottleneck concepts, planted demo bottlenecks and trend |
 | `test_retention.py` | 6 | exact and rolling Day-N with censoring, activity-event filter, weekly matrix with unobservable cells, returning-user trend, empty inputs |
 | `test_ab_testing.py` | 14 | z-test vs statsmodels, Wilson CIs vs statsmodels, difference CI, Fisher's exact vs SciPy, degenerate rates, input validation (4 cases), α validation, sample size (textbook value 3,841), SRM, experiment from funnel, planted demo effect |
 | `test_insights_reporting.py` | 28 | planted-pattern detection, required insight fields, numbers in evidence match calculations, priority ordering, small-sample rule, Russian insights, topic mapping, duration formatting (8 cases), CSV formula injection (8 cases), CSV round-trip, HTML report values, HTML escaping, Russian report |
-| `test_locales_demo.py` | 6 | every translation key used in code exists, EN/RU key and placeholder parity, dynamic key families, demo determinism and size requirements, education events |
+| `test_locales_demo.py` | 7 | every translation key used in code exists, EN/RU key and placeholder parity, dynamic key families, demo determinism and size requirements, education events, synthetic labels on demo exports |
 
 ## Hand-verifiable dataset
 
@@ -87,11 +87,59 @@ Performed on 2026-12-10 in the Claude desktop app's built-in browser against `st
 | Template selector showed E-commerce while SaaS funnel was applied | Selector defaults to the matching template |
 | Icon-only stage buttons had no accessible name; low-contrast badges in dark mode | Text glyph buttons; solid badges |
 
+## Release audit (2026-12-10)
+
+An end-of-project audit re-reviewed the code, recomputed results independently and repeated the browser checks.
+
+### Independent recalculation — 23 of 23 checks passed
+
+A separate script (not part of the app) recomputed results in a different way:
+
+| Check | Method | Result |
+|---|---|---|
+| Funnel stage counts with 7-day, no and 1-hour windows (e-commerce demo) | exhaustive search over ordered event combinations per user; validated against a pure `itertools.combinations` brute force on 1,500 users | identical: `[7997, 6846, 3546, 2211, 700]`, `[…, 704]`, `[…, 667]` |
+| Conversion, drop-off, lost, median time to convert, stage-time ordering, window respected | direct pandas formulas | identical |
+| KPIs (users, events, active users, returning users) | plain pandas | identical to DuckDB SQL |
+| Segment z-tests, Holm correction, Wilson CIs | `statsmodels` `proportions_ztest`, `multipletests(method="holm")`, `proportion_confint` | identical |
+| Transition trend p-value | `statsmodels` | identical (3.36 × 10⁻⁶) |
+| A/B difference CI, Fisher's exact test | `statsmodels` `confint_proportions_2indep`, `scipy.stats.fisher_exact` | identical |
+| Sample-size formula | power evaluated at the returned *n* | 80.00% |
+| Day 1/7/14/30 retention | brute-force Python sets per user | identical |
+
+### Browser checks (built-in browser, localhost)
+
+| Check | Result |
+|---|---|
+| XLSX upload (hand-verifiable dataset as .xlsx) | ✅ 40/40 rows valid; funnel 9 → 7 → 4 → 3 → 3, 33.3%, median 6m 00s — identical to the hand calculation (row order, and therefore the tie rule, preserved) |
+| JSON upload with hostile event names (`=HYPERLINK(...)`, `<img src=x onerror=alert(1)>`) | ✅ loaded; names shown as plain text; no element injected; no script executed |
+| CSV downloads (8 exports) fetched from the server | ✅ HTTP 200, correct file names, content matches the screen; formula cell exported as `'=HYPERLINK(...)`; 0 unprotected formula cells |
+| HTML report download | ✅ attachment, `text/html`; hostile tag escaped; no `<script>`; numbers match; uploaded data not labelled synthetic |
+| Stale report | ✅ after changing a report option the old download is withdrawn with an explanation |
+| Phone layout (375 × 812) | ✅ content stacks; sidebar starts collapsed; funnel-stage rows stay on one line (fixed during audit); wide tables scroll horizontally |
+| Tablet (768 × 1024) and desktop (1440 × 900) | ✅ two-column layout; desktop unchanged by the phone CSS |
+| All 7 pages after the fixes | ✅ 0 Python exceptions; charts rendered |
+| Server binding | ✅ only `http://localhost:8501` (no network URL) |
+
+Browser console: the only errors were (a) connection-refused messages while the server was restarted and (b) Streamlit's own deep-link probe `/<page>/_stcore/health` → 404, followed by a successful `/_stcore/health` → 200. Neither comes from the application.
+
+### Issues found and fixed during the audit
+
+| Issue | Severity | Fix |
+|---|---|---|
+| Server reachable from the local network (Streamlit default) | high (privacy) | `server.address = "localhost"` |
+| Event/file names inserted unescaped into raw-HTML components | medium (HTML injection from crafted data) | `html.escape` in bottleneck boxes, insight badges, sidebar |
+| `.xlsx` parsed without XML-attack protection | low–medium | added `defusedxml` (openpyxl uses it automatically) |
+| Downloaded HTML report could be outdated after changing settings | medium (wrong numbers) | report tied to a settings signature |
+| Row missing `user_id` *and* with a bad timestamp counted twice | low (reporting) | mutually exclusive reasons; new test |
+| "Sessions" selectable without usable `session_id` | low | option disabled |
+| Demo exports and sample files not labelled synthetic outside the app | medium (labelling) | `SYNTHETIC_demo_*` file names; `data/sample/README.md` |
+| Phone: sidebar covered the page; stage editor very long | low (usability) | `initial_sidebar_state="auto"`; one-line stage rows |
+| Case-study script crashed on non-UTF-8 consoles | low | UTF-8 stdout |
+
 ## Not executed / limitations of testing
 
-- Clicking the browser **Download** buttons was not exercised (to avoid writing files into the user's Downloads folder); the downloaded content is produced by `to_safe_csv` / `build_html_report`, which are unit-tested, and the HTML report was checked in the in-app preview and saved to `docs/results/sample_report.html` by script.
-- **XLSX and JSON uploads** were tested at the loader level (unit tests), not through the browser upload widget.
-- **Printing to PDF** from the HTML report was not tested automatically.
-- Mobile/tablet viewports, browsers other than Edge/Chromium, and macOS/Linux were not tested.
+- Files were not actually saved by clicking *Download* in a real browser profile; the served bytes were fetched and inspected instead (same content).
+- Printing the HTML report to PDF was not tested automatically.
+- Phone and tablet layouts were checked with viewport emulation in a Chromium-based browser, not on physical devices; other browsers (Firefox, Safari) and macOS/Linux were not tested.
 - No load/performance test beyond the ~45k-event demo datasets.
-- No automated UI tests (e.g. Playwright); UI was verified manually as listed above.
+- No automated UI test suite (e.g. Playwright); UI checks were manual/scripted as listed above.

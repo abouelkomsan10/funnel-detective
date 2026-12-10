@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from html import escape
 from pathlib import Path
 
 import streamlit as st
@@ -41,6 +42,13 @@ CSS = """
 .fd-bottleneck.info {border-left-color: #6366F1; background: rgba(99,102,241,0.07);}
 .fd-bottleneck .t {font-weight: 650; font-size: 0.95rem;}
 .fd-bottleneck .d {font-size: 0.88rem; opacity: 0.85;}
+/* Phones: keep each funnel-stage row (number, event, up, down, remove) on one line. */
+@media (max-width: 640px) {
+  [class*="st-key-stagerow"] [data-testid="stHorizontalBlock"] {flex-wrap: nowrap !important; gap: 0.35rem;}
+  [class*="st-key-stagerow"] [data-testid="stColumn"] {min-width: 0 !important;}
+  [class*="st-key-stagerow"] [data-testid="stColumn"]:nth-child(n+3) {flex: 0 0 2.4rem !important;}
+  [class*="st-key-stagerow"] button {padding-left: 0 !important; padding-right: 0 !important; min-width: 2.4rem;}
+}
 </style>
 """
 
@@ -94,7 +102,9 @@ def kpi_card(container, label: str, value: str, help_text: str | None = None, ca
 
 
 def bottleneck_box(title: str, detail: str, kind: str = "") -> None:
-    st.markdown(f"<div class='fd-bottleneck {kind}'><div class='t'>{title}</div><div class='d'>{detail}</div></div>",
+    # Titles and details contain event names from user data, so they are escaped.
+    st.markdown(f"<div class='fd-bottleneck {kind}'><div class='t'>{escape(title)}</div>"
+                f"<div class='d'>{escape(detail)}</div></div>",
                 unsafe_allow_html=True)
 
 
@@ -103,8 +113,8 @@ def render_insight(ins: Insight, expanded: bool = False) -> None:
     with st.expander(header, expanded=expanded):
         st.markdown(
             f"<span class='fd-pill {ins.priority}'>{tr('insights.priority')}: {tr('priority.' + ins.priority)}</span>"
-            f"<span class='fd-pill cat'>{ins.category}</span>"
-            f"<span class='fd-muted'>{tr('insights.affected')}: {ins.affected}</span>",
+            f"<span class='fd-pill cat'>{escape(ins.category)}</span>"
+            f"<span class='fd-muted'>{tr('insights.affected')}: {escape(ins.affected)}</span>",
             unsafe_allow_html=True)
         st.markdown(f"**{tr('insights.evidence')}.** {ins.evidence}")
         if ins.metrics:
@@ -158,7 +168,7 @@ def render_sidebar() -> None:
         dot = "🟠" if dataset.is_synthetic else "🔵"
         ev = dataset.events
         st.markdown(
-            f"<div class='fd-source'>{dot} <b>{dataset.name}</b><br>{badge} · "
+            f"<div class='fd-source'>{dot} <b>{escape(dataset.name)}</b><br>{badge} · "
             f"{fmt_int(ev['user_id'].nunique())} {tr('word.users')} · {fmt_int(len(ev))} {tr('word.events')}</div>",
             unsafe_allow_html=True)
 

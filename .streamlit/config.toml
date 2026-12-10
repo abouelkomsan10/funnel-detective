@@ -4,6 +4,8 @@ gatherUsageStats = false
 
 [server]
 maxUploadSize = 200
+# Only accept connections from this computer (uploaded data stays private).
+address = "localhost"
 
 [client]
 toolbarMode = "viewer"

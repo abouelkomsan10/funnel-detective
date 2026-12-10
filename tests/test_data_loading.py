@@ -86,6 +86,15 @@ def test_invalid_timestamps_counted_and_removed():
     assert len(events) == 1
 
 
+def test_removal_reasons_add_up():
+    df = pd.DataFrame({"user_id": [None, "u2", "u3"], "timestamp": ["bad", "bad", "2026-01-01"],
+                       "event_name": ["a", "a", "a"]})
+    events, report = validate_and_clean(df)
+    assert report.rows_missing_required_values == 1  # u-less row is not also "invalid"
+    assert report.invalid_timestamps == 1
+    assert report.removed_rows == report.rows_missing_required_values + report.invalid_timestamps
+
+
 def test_missing_required_values_removed():
     df = pd.DataFrame({"user_id": ["u1", "", None], "timestamp": ["2026-01-01"] * 3,
                        "event_name": ["visit", "visit", "visit"]})

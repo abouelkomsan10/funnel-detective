@@ -134,11 +134,14 @@ def validate_and_clean(df: pd.DataFrame, now: pd.Timestamp | None = None) -> tup
     raw_ts = work["timestamp"]
     raw_present = raw_ts.notna() & (raw_ts.astype("string").str.strip() != "")
     parsed = parse_timestamps(raw_ts)
-    invalid_mask = raw_present & parsed.isna()
-    report.invalid_timestamps = int(invalid_mask.sum())
     work["timestamp"] = parsed
 
+    # The two removal reasons are mutually exclusive, so the counts add up:
+    # a row missing any required value is "missing"; otherwise an unparseable
+    # timestamp makes it "invalid".
     missing_required_mask = work["user_id"].isna() | work["event_name"].isna() | (~raw_present)
+    invalid_mask = ~missing_required_mask & parsed.isna()
+    report.invalid_timestamps = int(invalid_mask.sum())
     report.rows_missing_required_values = int(missing_required_mask.sum())
     work = work[~missing_required_mask & ~invalid_mask]
 
