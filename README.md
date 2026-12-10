@@ -158,6 +158,7 @@ docs/                   Documentation, screenshots, generated results
 - [Analytical methodology and formulas](docs/ANALYTICAL_METHODOLOGY.md)
 - [Test report](docs/TEST_REPORT.md)
 - [Academic case study](docs/ACADEMIC_CASE_STUDY.md)
+- [Real-world evaluation (Retailrocket e-commerce data)](docs/REAL_WORLD_EVALUATION.md)
 - [Portfolio summary](docs/PORTFOLIO_SUMMARY.md) and [portfolio materials](docs/PORTFOLIO_MATERIALS.md)
 - [Technical interview questions](docs/DEFENSE_QUESTIONS.md)
 - [Implementation plan and decision log](IMPLEMENTATION_PLAN.md) · [Changelog](CHANGELOG.md)

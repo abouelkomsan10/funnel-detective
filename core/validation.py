@@ -156,7 +156,11 @@ def validate_and_clean(df: pd.DataFrame, now: pd.Timestamp | None = None) -> tup
         has_id = work["event_id"].notna()
         dup_id = has_id & work.duplicated(subset=["event_id"], keep="first")
     else:
-        key = ["user_id", "timestamp", "event_name"] + (["session_id"] if "session_id" in work.columns else [])
+        # Without IDs, a duplicate is the same action by the same user at the same time on the
+        # same object. Product/page are part of the key: e.g. a multi-item order logs one
+        # purchase per product with the same timestamp, and those are distinct events.
+        key = ["user_id", "timestamp", "event_name"] + [c for c in ("session_id", "product_id", "page_url")
+                                                        if c in work.columns]
         dup_id = work.duplicated(subset=key, keep="first")
     report.duplicate_event_ids = int(dup_id.sum())
     work = work[~dup_id]

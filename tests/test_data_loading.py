@@ -125,6 +125,17 @@ def test_duplicate_handling_without_event_id():
     assert len(events) == 2
 
 
+def test_multi_item_purchase_is_not_a_duplicate():
+    # Found with the real Retailrocket data: one order logs a purchase per item at the same millisecond.
+    df = pd.DataFrame({"user_id": ["u1", "u1", "u1"],
+                       "timestamp": ["2015-07-25 05:57:12.529"] * 3,
+                       "event_name": ["purchase"] * 3,
+                       "product_id": ["item_1", "item_2", "item_2"]})
+    events, report = validate_and_clean(df)
+    assert len(events) == 2  # item_1 and item_2 kept; the repeated item_2 row is an exact duplicate
+    assert report.exact_duplicate_rows == 1 and report.duplicate_event_ids == 0
+
+
 def test_optional_values_not_invented_and_types():
     df = pd.DataFrame({"user_id": [1.0, 2.0], "timestamp": ["2026-01-01", "2026-01-02"], "event_name": ["a", "b"],
                        "device_type": ["mobile", None], "revenue": ["10.5", "abc"]})

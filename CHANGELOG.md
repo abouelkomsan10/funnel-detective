@@ -2,6 +2,15 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+- Real-world evaluation on the Retailrocket e-commerce dataset (CC BY-NC-SA 4.0): `scripts/prepare_retailrocket.py`, `scripts/verify_real_world.py`, `docs/REAL_WORLD_EVALUATION.md`. Data files are not committed.
+- `Start_Funnel_Detective.bat` double-click launcher.
+
+### Fixed
+- Without an `event_id`, events on different products at the same timestamp (e.g. a multi-item order) were wrongly removed as duplicates; product and page are now part of the duplicate key.
+
 ## [1.0.0] — 2026-12-10
 
 First complete release.

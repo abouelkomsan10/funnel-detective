@@ -41,3 +41,9 @@ desktop.ini
 
 # Local tool configuration
 .claude/
+
+# Real-world data (Retailrocket, CC BY-NC-SA 4.0): not redistributed with this MIT-licensed code.
+# Recreate it with scripts/prepare_retailrocket.py (see data/real_world/README.md).
+data/real_world/raw/
+data/real_world/*.csv
+data/real_world/*.html

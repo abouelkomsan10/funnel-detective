@@ -70,7 +70,7 @@ py -3.12 -m venv .venv
 
 - [Обзор проекта](docs/PROJECT_OVERVIEW.md) · [Архитектура](docs/ARCHITECTURE.md) · [Схема данных](docs/DATA_SCHEMA.md)
 - [Методология и формулы](docs/ANALYTICAL_METHODOLOGY.md) · [Отчёт о тестировании](docs/TEST_REPORT.md)
-- [Учебный кейс](docs/ACADEMIC_CASE_STUDY.md) · [Портфолио](docs/PORTFOLIO_SUMMARY.md) · [Материалы для портфолио (EN/RU)](docs/PORTFOLIO_MATERIALS.md)
+- [Учебный кейс](docs/ACADEMIC_CASE_STUDY.md) · [Проверка на реальных данных Retailrocket (EN)](docs/REAL_WORLD_EVALUATION.md) · [Портфолио](docs/PORTFOLIO_SUMMARY.md) · [Материалы для портфолио (EN/RU)](docs/PORTFOLIO_MATERIALS.md)
 - [Вопросы для собеседования](docs/DEFENSE_QUESTIONS.md)
 
 Подробная техническая документация написана на английском языке; описание для портфолио и публикации — на двух языках.

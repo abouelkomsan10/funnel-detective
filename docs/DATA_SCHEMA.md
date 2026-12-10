@@ -43,7 +43,7 @@ Missing optional columns simply disable the features that need them. **Values ar
 | timestamp present but unparseable (and no other required value missing) | row removed | Invalid timestamps |
 | row identical to an earlier row | removed (first kept) | Exact duplicate rows |
 | `event_id` reused by a different row | removed (first kept) | Duplicate event IDs |
-| no `event_id`: same user + timestamp + event (+ session) | removed (first kept) | Duplicate event IDs |
+| no `event_id`: same user + timestamp + event (+ session, product, page when present) | removed (first kept) | Duplicate event IDs |
 | `revenue` not numeric | value set to empty | Non-numeric revenue values |
 | timestamp before 1990 or in the future | kept, flagged | Suspicious timestamps |
 | user in more than one experiment group | kept, flagged; excluded from A/B analysis | Users in more than one experiment group |
