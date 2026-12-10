@@ -41,6 +41,10 @@ All screenshots are genuine captures of the running application (`scripts/captur
 
 ## Quick start (Windows 11)
 
+**Easiest:** double-click **`Start_Funnel_Detective.bat`**. On the first start it creates the Python environment and installs the packages (Python 3.12 must be installed); afterwards it starts the app and opens your browser at http://localhost:8501. Keep its window open while you use the app; close it to stop the server. If the app is already running, it just opens the browser.
+
+Manual setup:
+
 Requirements: **Python 3.12** (tested with 3.12.10). Python 3.15 alpha builds are not supported by the scientific libraries yet.
 
 ```powershell
