@@ -2,7 +2,11 @@
 
 **Find where you lose your users.**
 
-Funnel Detective is a local product-analytics tool that reconstructs how users move through a digital product, finds the conversion bottlenecks, and turns the measurements into evidence-based, explainable recommendations. It is built in Python with Streamlit, pandas, DuckDB, SciPy and Plotly, and runs entirely on your computer.
+Funnel Detective is a product-analytics tool that reconstructs how users move through a digital product, finds the conversion bottlenecks, and turns the measurements into evidence-based, explainable recommendations. It is built in Python with Streamlit, pandas, DuckDB, SciPy and Plotly. Use it online — no registration, no payment — or run it privately on your own computer.
+
+### 🚀 Live Demo: **[funnel-detective.streamlit.app](https://funnel-detective.streamlit.app)**
+
+Opens with synthetic demo data; you can also upload your own CSV, XLSX or JSON file (max. 50 MB) and download the reports. If the app has been idle, the first visit shows a button to wake it up, and it starts again after a short wait. Please do not upload personal or confidential data to the public demo (see [Security and privacy](#security-and-privacy)).
 
 🇷🇺 [Описание на русском языке](README.ru.md)
 
@@ -169,7 +173,7 @@ docs/                   Documentation, screenshots, generated results
 
 - **Online demo (Streamlit Community Cloud):** files you upload are sent over HTTPS to the cloud server that runs the app and processed there in memory. The app does not write them to disk or share them; derived results are cached in server memory for at most one hour. Streamlit Community Cloud is operated by Snowflake under its own terms and privacy policy. **Do not upload personal, confidential or customer-identifying data to the online demo** — use a local installation for such data.
 - **Local use:** `Start_Funnel_Detective.bat` (or `--server.address localhost`) makes the app reachable only from your computer; nothing leaves the machine.
-- No telemetry (`gatherUsageStats = false`), no accounts, no tracking; uploads are limited to 50 MB.
+- The app itself sends no telemetry (`gatherUsageStats = false`), needs no account and sets no cookies; uploads are limited to 50 MB. On the online demo, the hosting platform (Streamlit Community Cloud) sets its own analytics cookies (e.g. Google Analytics) under Snowflake's privacy policy; a local installation has none of these.
 - Event and file names are HTML-escaped; `.xlsx` parsing uses `defusedxml`; CSV exports are protected against spreadsheet formula injection.
 - Exports created from demo data are named `SYNTHETIC_demo_*`.
 

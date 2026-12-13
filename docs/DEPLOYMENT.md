@@ -35,7 +35,7 @@ Every push to `main` redeploys the app automatically.
 
 ## Privacy on the online demo
 
-Uploaded files are transmitted over HTTPS to the cloud container and processed in memory. The app never writes them to disk; caches holding derived results expire after one hour. The platform is operated by Snowflake under its own terms and privacy policy. The app and README tell visitors not to upload personal or confidential data.
+Uploaded files are transmitted over HTTPS to the cloud container and processed in memory. The app never writes them to disk; caches holding derived results expire after one hour. The platform is operated by Snowflake under its own terms and privacy policy and sets its own analytics cookies on visitors (observed: Google Analytics `_ga`/`_gid`, Segment `ajs_anonymous_id`); the app itself sets none. The app and README tell visitors not to upload personal or confidential data.
 
 ## Local use stays private
 

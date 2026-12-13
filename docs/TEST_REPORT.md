@@ -88,6 +88,21 @@ Performed on 2026-12-10 in the Claude desktop app's built-in browser against `st
 | Template selector showed E-commerce while SaaS funnel was applied | Selector defaults to the matching template |
 | Icon-only stage buttons had no accessible name; low-contrast badges in dark mode | Text glyph buttons; solid badges |
 
+## Online deployment check (2026-12-13)
+
+Public URL: **https://funnel-detective.streamlit.app** (Streamlit Community Cloud, Python 3.12). Linux CI on GitHub Actions (Ubuntu, Python 3.12): **111 passed**.
+
+| Check | Method | Result |
+|---|---|---|
+| Public access without signing in | `curl` with a fresh cookie jar | HTTP 200 on the app URL after the platform's automatic redirects; no login page |
+| Incognito visit of all seven pages by direct link | headless Chrome, `--incognito`, new empty profile | all seven pages render their own title; 0 exceptions; charts present; no login or sleep screen |
+| Pages via the sidebar (signed-out browser) | built-in browser, never signed in to Streamlit | 7/7 pages, 0 exceptions, about 6 s per page |
+| Demo figures online | Overview page | 8,000 users · 44,942 events · 1,134 active · 50.0% returning · 700 conversions · 8.8% — identical to the local run |
+| Upload | hand-verifiable CSV uploaded through the page | 40/40 rows valid, 10 users; funnel 9 → 7 → 4 → 3 → 3, 33.3%, median 6m 00s — identical to the hand calculation |
+| Downloads | files fetched from the live server | HTML report, 7 CSV files and insights JSON: HTTP 200, correct names and row counts; report numbers match the screen, no scripts, cloud-accurate privacy footer |
+
+Observation: the hosting platform sets its own analytics cookies (Google Analytics `_ga`/`_gid`, Segment `ajs_anonymous_id`); the README privacy section was corrected to say so.
+
 ## Release audit (2026-12-10)
 
 An end-of-project audit re-reviewed the code, recomputed results independently and repeated the browser checks.
