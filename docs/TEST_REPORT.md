@@ -8,18 +8,19 @@ Full log: [results/pytest_output.txt](results/pytest_output.txt) (local paths re
 
 | Result | Count |
 |---|---|
-| Passed | **102** |
+| Passed | **111** |
 | Failed | 0 |
 | Skipped / errors | 0 |
 
 | Test file | Tests | Covers |
 |---|---|---|
 | `test_funnel_engine.py` | 20 | sequential matching, out-of-order events, repeated events, identical timestamps, conversion windows (incl. inclusive boundary), later-start recovery, zero-user funnels, conversion & drop-off maths, median times, session mode, invalid configs, naive vs sequential, SQL cross-check (hand + demo data), trend completeness |
-| `test_data_loading.py` | 17 | CSV (comma, semicolon, CP1251), JSON (array, wrapper, JSON Lines), XLSX round-trip, unsupported/empty files, mapping suggestions, required columns, invalid timestamps, missing values, duplicates with/without `event_id`, ID/revenue types, epoch & time-zone parsing, tie-break ordering, multi-group users, demo data-quality issues, removal counts add up |
+| `test_data_loading.py` | 18 | CSV (comma, semicolon, CP1251), JSON (array, wrapper, JSON Lines), XLSX round-trip, unsupported/empty files, mapping suggestions, required columns, invalid timestamps, missing values, duplicates with/without `event_id`, ID/revenue types, epoch & time-zone parsing, tie-break ordering, multi-group users, demo data-quality issues, removal counts add up, multi-item purchases are not duplicates |
 | `test_segmentation_bottlenecks.py` | 10 | segment counts, entry-event attribution, new vs returning, totals add up, sample flags, Holm correction, Wilson/z-test edge cases, distinct bottleneck concepts, planted demo bottlenecks and trend |
 | `test_retention.py` | 6 | exact and rolling Day-N with censoring, activity-event filter, weekly matrix with unobservable cells, returning-user trend, empty inputs |
 | `test_ab_testing.py` | 14 | z-test vs statsmodels, Wilson CIs vs statsmodels, difference CI, Fisher's exact vs SciPy, degenerate rates, input validation (4 cases), α validation, sample size (textbook value 3,841), SRM, experiment from funnel, planted demo effect |
 | `test_insights_reporting.py` | 28 | planted-pattern detection, required insight fields, numbers in evidence match calculations, priority ordering, small-sample rule, Russian insights, topic mapping, duration formatting (8 cases), CSV formula injection (8 cases), CSV round-trip, HTML report values, HTML escaping, Russian report |
+| `test_app_pages.py` | 8 | all seven pages run headlessly (Streamlit `AppTest`) without exceptions and show their title; A/B result saved via "Use this result in the report" and included in the generated HTML report |
 | `test_locales_demo.py` | 7 | every translation key used in code exists, EN/RU key and placeholder parity, dynamic key families, demo determinism and size requirements, education events, synthetic labels on demo exports |
 
 ## Hand-verifiable dataset

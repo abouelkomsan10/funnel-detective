@@ -7,6 +7,10 @@ All notable changes to this project are documented here. The format follows [Kee
 ### Added
 - Real-world evaluation on the Retailrocket e-commerce dataset (CC BY-NC-SA 4.0): `scripts/prepare_retailrocket.py`, `scripts/verify_real_world.py`, `docs/REAL_WORLD_EVALUATION.md`. Data files are not committed.
 - `Start_Funnel_Detective.bat` double-click launcher.
+- Streamlit Community Cloud readiness: runtime/dev requirements split (Linux py3.12 wheels verified), GitHub Actions on Ubuntu, headless tests of all seven pages, `docs/DEPLOYMENT.md`.
+
+### Changed
+- `server.address` moved from `config.toml` to the local launch commands so the app can run in the cloud; upload limit 200 → 50 MB; upload-derived caches expire after one hour; privacy notices describe cloud processing.
 
 ### Fixed
 - Without an `event_id`, events on different products at the same timestamp (e.g. a multi-item order) were wrongly removed as duplicates; product and page are now part of the duplicate key.
@@ -27,7 +31,7 @@ First complete release.
 - Self-contained HTML report and formula-injection-safe CSV exports.
 - English and Russian interface; light and dark themes.
 - Synthetic e-commerce and online-learning datasets with planted patterns, hand-verifiable test dataset, empty template.
-- 102 automated tests; scripts for data generation, the case study and screenshot capture.
+- 111 automated tests; scripts for data generation, the case study and screenshot capture.
 - Documentation: architecture, data schema, methodology, test report, academic case study, portfolio materials, interview Q&A.
 
 ### Fixed during end-to-end testing (before release)

@@ -13,7 +13,7 @@
 | **Statistical analysis** | Wilson intervals, pooled z-tests, Fisher's exact test, Holm correction, χ² sample-ratio check, power-based sample size, right-censoring; cross-checked against statsmodels/SciPy |
 | **User behaviour analysis** | Segment attribution, new vs returning users, error-event association, cohort decline |
 | **Data visualisation** | Interactive Plotly funnel, drop-off, trend (with incomplete periods marked), CI bar charts, heatmaps, retention curves; light and dark themes |
-| **Software engineering** | Layered architecture (UI vs core), type hints, 102 automated tests, caching, i18n with parity tests, reproducible scripts, Git history, bugs found through end-to-end testing and fixed |
+| **Software engineering** | Layered architecture (UI vs core), type hints, 111 automated tests, caching, i18n with parity tests, reproducible scripts, Git history, bugs found through end-to-end testing and fixed |
 | **Decision support** | Rule-based insights with evidence, hypotheses, investigation steps, priority and limitations; printable report; safe CSV export |
 
 ## What makes it more than a dashboard exercise

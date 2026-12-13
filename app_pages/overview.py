@@ -12,7 +12,7 @@ from core import sql_queries
 from core.formatting import fmt_duration, fmt_int, fmt_pct
 
 
-@st.cache_data(show_spinner=False, max_entries=16)
+@st.cache_data(show_spinner=False, ttl="1h", max_entries=16)
 def _kpis(_events: pd.DataFrame, key: tuple) -> tuple[dict, pd.DataFrame]:
     return sql_queries.kpi_summary(_events), sql_queries.daily_activity(_events)
 

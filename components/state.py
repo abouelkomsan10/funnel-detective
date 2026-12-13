@@ -194,7 +194,9 @@ def reset_filters() -> None:
     st.session_state["filter_generation"] = st.session_state.get("filter_generation", 0) + 1
 
 
-@st.cache_data(show_spinner=False, max_entries=16)
+# Caches that can hold uploaded data expire after one hour (ttl="1h"), so results derived
+# from a visitor's file do not stay in the server's memory indefinitely.
+@st.cache_data(show_spinner=False, ttl="1h", max_entries=16)
 def _filter_events(_events: pd.DataFrame, dataset_key: str, state: tuple) -> pd.DataFrame:
     date_part, dims = state
     events = _events
@@ -247,12 +249,12 @@ def funnel_config() -> FunnelConfig | None:
     return FunnelConfig(stages=stages, window=window, entity=entity)
 
 
-@st.cache_data(show_spinner=False, max_entries=24)
+@st.cache_data(show_spinner=False, ttl="1h", max_entries=24)
 def _run_funnel(_events: pd.DataFrame, cache_key: tuple, config: FunnelConfig) -> FunnelResult:
     return run_funnel(_events, config)
 
 
-@st.cache_data(show_spinner=False, max_entries=24)
+@st.cache_data(show_spinner=False, ttl="1h", max_entries=24)
 def _bottlenecks(_result: FunnelResult, cache_key: tuple) -> BottleneckReport:
     return detect_bottlenecks(_result)
 

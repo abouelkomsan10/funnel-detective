@@ -18,12 +18,12 @@ from core.retention import retention_summary
 from core.segmentation import available_dimensions, compare_segments
 
 
-@st.cache_data(show_spinner=False, max_entries=8)
+@st.cache_data(show_spinner=False, ttl="1h", max_entries=8)
 def _csv(_df: pd.DataFrame, key: tuple, name: str) -> bytes:
     return to_safe_csv(_df)
 
 
-@st.cache_data(show_spinner=False, max_entries=16)
+@st.cache_data(show_spinner=False, ttl="1h", max_entries=16)
 def _insights(_result, _bottlenecks, _events, _all_events, _report, key: tuple, language: str):
     return generate_insights(_result, _events, language, validation=_report, all_events=_all_events,
                              bottlenecks=_bottlenecks)

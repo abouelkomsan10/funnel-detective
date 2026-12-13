@@ -1,13 +1,11 @@
-# Funnel Detective — tested with Python 3.12 on Windows 11.
-# Versions are pinned to the versions used for the recorded test run.
+# Funnel Detective — runtime dependencies (used by Streamlit Community Cloud and local installs).
+# Tested with Python 3.12 on Windows 11 and Linux (x86_64). Versions are pinned for reproducibility.
 streamlit==1.68.0
 pandas==3.1.2
 numpy==2.5.5
 plotly==7.2.0
 scipy==1.18.1
-statsmodels==0.15.0
 duckdb==2.0.1
 openpyxl==3.1.5
 # Used automatically by openpyxl to block malicious XML in uploaded .xlsx files.
 defusedxml==0.7.1
-pytest==9.2.0

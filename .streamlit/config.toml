@@ -3,9 +3,10 @@
 gatherUsageStats = false
 
 [server]
-maxUploadSize = 200
-# Only accept connections from this computer (uploaded data stays private).
-address = "localhost"
+# Upload limit in MB. Kept modest because the free cloud tier has limited memory.
+maxUploadSize = 50
+# The listening address is NOT set here: Streamlit Community Cloud must be able to reach the app.
+# For private local use, start the app with --server.address localhost (Start_Funnel_Detective.bat does this).
 
 [client]
 toolbarMode = "viewer"

@@ -4,7 +4,7 @@
 
 1. **Analytics separate from presentation.** `core/` contains every calculation and imports nothing from Streamlit. The UI (`app.py`, `app_pages/`, `components/`) only collects settings, calls `core`, caches results and draws them.
 2. **One source of truth for numbers.** Pages, the HTML report, the insight engine and `scripts/run_case_study.py` all call the same functions, so reported values match the screen.
-3. **Local and private.** Files are read into memory; there is no network call, no telemetry (`gatherUsageStats = false`), and the server only accepts connections from the same computer (`server.address = "localhost"`). User-supplied text (event and file names) is HTML-escaped wherever raw HTML is rendered; `.xlsx` files are parsed with `defusedxml` protection; CSV exports are protected against formula injection.
+3. **Local and private.** Files are read into memory; there is no network call, no telemetry (`gatherUsageStats = false`), and for local use the server only accepts connections from the same computer (`--server.address localhost`, set by the launcher; it is not in `config.toml` so the same code can run on Streamlit Community Cloud). Caches that can hold uploaded data expire after one hour. User-supplied text (event and file names) is HTML-escaped wherever raw HTML is rendered; `.xlsx` files are parsed with `defusedxml` protection; CSV exports are protected against formula injection.
 4. **Honest outputs.** Undefined ratios are shown as "—", small samples are flagged, incomplete periods are excluded, hypotheses are labelled as such.
 
 ## Component diagram

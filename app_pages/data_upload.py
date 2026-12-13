@@ -28,7 +28,7 @@ def _file_bytes(path: str) -> bytes:
         return handle.read()
 
 
-@st.cache_data(show_spinner=False, max_entries=4)
+@st.cache_data(show_spinner=False, ttl="1h", max_entries=4)
 def _parse_upload(raw: bytes, name: str) -> pd.DataFrame:
     return load_event_file(raw, name)
 

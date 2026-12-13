@@ -1,0 +1,4 @@
+# Development and test dependencies (not needed to run the app).
+-r requirements.txt
+statsmodels==0.15.0
+pytest==9.2.0

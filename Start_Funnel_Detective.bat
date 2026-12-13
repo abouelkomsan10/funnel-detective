@@ -43,7 +43,8 @@ echo Starting Funnel Detective at %URL%
 echo Keep this window open while you use the app. Close it (or press Ctrl+C) to stop the server.
 echo.
 start "" /b cmd /c "timeout /t 6 >nul & start "" "%URL%""
-".venv\Scripts\python.exe" -m streamlit run app.py --server.port %PORT% --server.headless true
+rem --server.address localhost: only this computer can open the app (uploads stay private).
+".venv\Scripts\python.exe" -m streamlit run app.py --server.port %PORT% --server.address localhost --server.headless true
 
 echo.
 echo The Funnel Detective server has stopped.

@@ -59,10 +59,10 @@ py -3.12 -m venv .venv
 .\.venv\Scripts\python scripts\generate_demo_data.py
 
 # 4. Launch
-.\.venv\Scripts\streamlit run app.py
+.\.venv\Scripts\streamlit run app.py --server.address localhost
 ```
 
-Then open **http://localhost:8501**. If the virtual environment is activated (`.\.venv\Scripts\Activate.ps1`), the launch command is simply `streamlit run app.py`.
+Then open **http://localhost:8501**. If the virtual environment is activated (`.\.venv\Scripts\Activate.ps1`), the launch command is simply `streamlit run app.py --server.address localhost` (the address option keeps the app private to your computer).
 
 macOS / Linux: use `python3.12 -m venv .venv`, `source .venv/bin/activate`, then the same commands.
 
@@ -116,10 +116,11 @@ Python 3.12 · Streamlit 1.68 · pandas 3.1 · NumPy 2.5 · DuckDB 2.0 · SciPy 
 ## Testing
 
 ```powershell
+.\.venv\Scripts\python -m pip install -r requirements-dev.txt
 .\.venv\Scripts\python -m pytest -q
 ```
 
-**102 tests, all passing** on the recorded run (Windows 11, Python 3.12.10). They cover file loading, validation, the sequential funnel on a hand-verifiable dataset (out-of-order, repeated and same-timestamp events, windows, zero-user funnels), a SQL-vs-Python cross-check, segmentation, retention censoring, A/B statistics cross-checked against statsmodels and SciPy, insights, reports, CSV injection protection and translation completeness. See [docs/TEST_REPORT.md](docs/TEST_REPORT.md).
+**111 tests, all passing** on the recorded run (Windows 11, Python 3.12.10). They cover file loading, validation, the sequential funnel on a hand-verifiable dataset (out-of-order, repeated and same-timestamp events, windows, zero-user funnels), a SQL-vs-Python cross-check, segmentation, retention censoring, A/B statistics cross-checked against statsmodels and SciPy, insights, reports, CSV injection protection, translation completeness, and headless runs of all seven app pages (Streamlit `AppTest`). GitHub Actions runs the suite on Ubuntu with Python 3.12 on every push. See [docs/TEST_REPORT.md](docs/TEST_REPORT.md).
 
 ## Results on the synthetic demo (e-commerce, 7-day window)
 
@@ -159,14 +160,16 @@ docs/                   Documentation, screenshots, generated results
 - [Test report](docs/TEST_REPORT.md)
 - [Academic case study](docs/ACADEMIC_CASE_STUDY.md)
 - [Real-world evaluation (Retailrocket e-commerce data)](docs/REAL_WORLD_EVALUATION.md)
+- [Deployment on Streamlit Community Cloud](docs/DEPLOYMENT.md)
 - [Portfolio summary](docs/PORTFOLIO_SUMMARY.md) and [portfolio materials](docs/PORTFOLIO_MATERIALS.md)
 - [Technical interview questions](docs/DEFENSE_QUESTIONS.md)
 - [Implementation plan and decision log](IMPLEMENTATION_PLAN.md) · [Changelog](CHANGELOG.md)
 
 ## Security and privacy
 
-- Everything runs locally; the server listens on `localhost` only and sends no telemetry.
-- Uploaded files stay in memory and are never written to disk or sent anywhere.
+- **Online demo (Streamlit Community Cloud):** files you upload are sent over HTTPS to the cloud server that runs the app and processed there in memory. The app does not write them to disk or share them; derived results are cached in server memory for at most one hour. Streamlit Community Cloud is operated by Snowflake under its own terms and privacy policy. **Do not upload personal, confidential or customer-identifying data to the online demo** — use a local installation for such data.
+- **Local use:** `Start_Funnel_Detective.bat` (or `--server.address localhost`) makes the app reachable only from your computer; nothing leaves the machine.
+- No telemetry (`gatherUsageStats = false`), no accounts, no tracking; uploads are limited to 50 MB.
 - Event and file names are HTML-escaped; `.xlsx` parsing uses `defusedxml`; CSV exports are protected against spreadsheet formula injection.
 - Exports created from demo data are named `SYNTHETIC_demo_*`.
 

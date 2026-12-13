@@ -14,7 +14,7 @@ from core.retention import (RETENTION_DAYS, cohort_sizes, retention_curve, reten
                             weekly_cohort_matrix)
 
 
-@st.cache_data(show_spinner=False, max_entries=16)
+@st.cache_data(show_spinner=False, ttl="1h", max_entries=16)
 def _compute(_events: pd.DataFrame, key: tuple, activity: tuple, mode: str, max_weeks: int):
     act = list(activity) or None
     return (retention_summary(_events, act, mode), retention_curve(_events, act, 30, mode),

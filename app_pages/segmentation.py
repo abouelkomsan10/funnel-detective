@@ -14,7 +14,7 @@ from core.segmentation import (INSUFFICIENT_SAMPLE, MISSING_LABEL, SegmentCompar
                                underperforming_segments)
 
 
-@st.cache_data(show_spinner=False, max_entries=24)
+@st.cache_data(show_spinner=False, ttl="1h", max_entries=24)
 def _compare(_result, _events, _all_events, key: tuple, dimension: str, min_sample: int, alpha: float) -> SegmentComparison:
     return compare_segments(_result, _events, dimension, min_sample=min_sample, alpha=alpha, all_events=_all_events)
 
