@@ -40,3 +40,12 @@ Uploaded files are transmitted over HTTPS to the cloud container and processed i
 ## Local use stays private
 
 `Start_Funnel_Detective.bat` and the documented local command pass `--server.address localhost`, so a local instance is reachable only from the same computer.
+
+## Availability check
+
+[`availability.yml`](../.github/workflows/availability.yml) runs on GitHub's servers every 6 hours (00:17, 06:17, 12:17 and 18:17 UTC) and can be started by hand from the **Actions** tab. It makes one visit in Google Chrome, with one retry after a failure, and passes only if the Overview title, a calculated KPI and a chart are rendered. The HTTP status is recorded but does not decide the result, because a sleeping app also returns 200.
+
+- **Failures:** a sleeping, broken or unreachable app fails the run. The run page shows the reason and a screenshot (kept for 14 days). GitHub emails the owner about failed scheduled runs if Actions notifications are enabled in their account.
+- **Sleeping apps:** the check reports them and does not press the wake-up button. It is a monitor, not a guarantee against hibernation.
+- **Schedule limits:** GitHub can delay scheduled runs, and disables them in public repositories after 60 days without repository activity. They can be re-enabled in the **Actions** tab.
+- **Changing the Overview page:** if its title or the "Total unique users" label changes, update `scripts/check_availability.py`.
